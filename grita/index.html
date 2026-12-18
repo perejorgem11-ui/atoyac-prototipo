@@ -309,7 +309,7 @@ document.addEventListener('click',e=>{
 function bienvenida(){
   return `<div class="cu" style="background:var(--rio);color:#fff;justify-content:space-between;min-height:100%;padding:32px 24px">
   <div><div>${logoGrita('azul',64,true,'Ciudadanos por el Río Atoyac')}</div>
-  <h1 class="tt" style="font-size:48px;line-height:.95;margin-top:16px">Mira el río.<br>Cuéntalo.<br><span style="color:#FFB48A">Que se sepa.</span></h1></div>
+  <h1 class="tt" style="font-size:48px;line-height:.95;margin-top:16px">Tu tramo,<br>tu río,<br><span style="color:#FFB48A">tu voz.</span></h1></div>
   <svg viewBox="0 0 268 90" style="width:100%" aria-hidden="true"><path d="M0 60 C40 20 80 80 134 50 S220 20 268 45" stroke="#7FB2D6" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M0 60 C40 20 80 80 134 50 S220 20 268 45" stroke="#fff" stroke-width="2" stroke-dasharray="2 8" fill="none" stroke-linecap="round"/><circle cx="96" cy="58" r="7" fill="#C2410C" stroke="#fff" stroke-width="2"/><circle cx="190" cy="34" r="7" fill="#C2410C" stroke="#fff" stroke-width="2"/></svg>
   <div style="display:flex;flex-direction:column;gap:14px">
    ${[['camera','Toma la foto ahí mismo: la hora y el lugar se registran solos.'],['shield','Un equipo lo revisa y tapa rostros y placas antes de publicarlo.'],['file','Los casos se juntan y se entregan a las autoridades.']].map(([i,t])=>`<div style="display:flex;gap:12px;align-items:flex-start"><span class="circ" style="background:rgba(255,255,255,.15);width:36px;height:36px">${ic(i)}</span><span>${t}</span></div>`).join('')}
@@ -629,7 +629,7 @@ function yo(){
    <button class="fila" data-act="legal" data-v="terminos"><span style="flex:1">Términos de uso</span>${ic('chev')}</button>
    <button class="fila" data-act="legal" data-v="profepa"><span style="flex:1">Cómo presentar una denuncia formal</span>${ic('chev')}</button>
    ${S.alias?`<button class="fila" data-act="eliminar" style="color:#8A2E08"><span style="flex:1">Eliminar mi cuenta</span>${ic('chev')}</button>`:''}</div>
-  <div class="cra-tarjeta">${logoGrita('blanco',56)}<span class="peq mut" style="margin-top:4px">es una plataforma de</span><img src="marca/cra-nombre-color.jpg" alt="Ciudadanos por el Río Atoyac" style="width:220px;max-width:100%;height:auto"><span class="peq mut">Asociación ciudadana de Puebla y Tlaxcala por el saneamiento del río.</span><a class="btn sec mini" href="${WEB}" target="_blank" rel="noopener">${ic('link')}ciudadanosporelatoyac.org</a><a class="btn sec mini" href="tel:${LINEA.tel}">${ic('phone')}${LINEA.ver}</a></div>
+  <div class="cra-tarjeta">${logoGrita('blanco',56)}<b class="tt" style="color:var(--senal);font-size:17px">Tu tramo, tu río, tu voz.</b><span class="peq mut" style="margin-top:4px">es una plataforma de</span><img src="marca/cra-nombre-color.jpg" alt="Ciudadanos por el Río Atoyac" style="width:220px;max-width:100%;height:auto"><span class="peq mut">Asociación ciudadana de Puebla y Tlaxcala por el saneamiento del río.</span><a class="btn sec mini" href="${WEB}" target="_blank" rel="noopener">${ic('link')}ciudadanosporelatoyac.org</a><a class="btn sec mini" href="tel:${LINEA.tel}">${ic('phone')}${LINEA.ver}</a></div>
   <div class="box" style="background:var(--papel2)">
    <div class="peq" style="font-weight:700;letter-spacing:.06em;color:var(--tinta2)">VISTA DE PRUEBA</div>
    <label class="check" style="margin-top:8px"><input type="checkbox" data-act="rol" ${S.rol==='equipo'?'checked':''}><span>Ver como equipo de la asociación</span></label>

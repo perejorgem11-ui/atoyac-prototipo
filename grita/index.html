@@ -155,6 +155,8 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="datos/barrancas.js"></script>
+<script src="datos/ptar.js"></script>
 <script>
 /* ================= íconos ================= */
 const I={camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
@@ -297,7 +299,7 @@ document.addEventListener('click',e=>{
 /* ================= 1 bienvenida ================= */
 function bienvenida(){
   return `<div class="cu" style="background:var(--rio);color:#fff;justify-content:space-between;min-height:100%;padding:32px 24px">
-  <div><div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 100 100" width="44" height="44" aria-hidden="true" style="flex:none"><path d="M58 10a8 8 0 1 1-2 15c-4 6-2 14 6 20 10 8 8 24-6 30H34c14-4 20-14 14-24-6-8-8-22 4-36z" fill="#fff"/><path d="M64 14l18 4-18 2z" fill="#FFB48A"/><circle cx="60" cy="16.5" r="1.7" fill="#1F5F8B"/><path d="M46 74v14M54 74v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M14 88c8-6 14 6 22 0s14 6 22 0 14 6 22 0" stroke="#FFB48A" stroke-width="5" fill="none" stroke-linecap="round"/></svg><div><div class="tt" style="font-size:20px">Grita por el Atoyac</div><div class="peq" style="font-weight:700;letter-spacing:.1em;opacity:.85">PLATAFORMA CIUDADANA</div></div></div>
+  <div><div class="conjunto" role="img" aria-label="Grita por el Atoyac, de Ciudadanos por el Río Atoyac" style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 100 100" width="46" height="46" aria-hidden="true" style="flex:none"><path d="M58 10a8 8 0 1 1-2 15c-4 6-2 14 6 20 10 8 8 24-6 30H34c14-4 20-14 14-24-6-8-8-22 4-36z" fill="#fff"/><path d="M64 14l18 4-18 2z" fill="#FFB48A"/><circle cx="60" cy="16.5" r="1.7" fill="#1F5F8B"/><path d="M46 74v14M54 74v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M14 88c8-6 14 6 22 0s14 6 22 0 14 6 22 0" stroke="#FFB48A" stroke-width="5" fill="none" stroke-linecap="round"/></svg><div class="tt" style="line-height:.92;letter-spacing:-.02em"><span style="display:block;font-size:28px;color:#FFB48A">Grita</span><span style="display:block;font-size:13px;font-weight:500">por el <b>Atoyac</b></span></div><span style="width:1.5px;align-self:stretch;background:rgba(255,255,255,.4);margin:2px 2px"></span><img src="marca/cra-simbolo.png" alt="" width="30" height="30" class="cra-bl"><img src="marca/cra-nombre-negro.jpg" alt="" height="34" class="cra-nb"></div>
   <h1 class="tt" style="font-size:48px;line-height:.95;margin-top:16px">Mira el río.<br>Cuéntalo.<br><span style="color:#FFB48A">Que se sepa.</span></h1></div>
   <svg viewBox="0 0 268 90" style="width:100%" aria-hidden="true"><path d="M0 60 C40 20 80 80 134 50 S220 20 268 45" stroke="#7FB2D6" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M0 60 C40 20 80 80 134 50 S220 20 268 45" stroke="#fff" stroke-width="2" stroke-dasharray="2 8" fill="none" stroke-linecap="round"/><circle cx="96" cy="58" r="7" fill="#C2410C" stroke="#fff" stroke-width="2"/><circle cx="190" cy="34" r="7" fill="#C2410C" stroke="#fff" stroke-width="2"/></svg>
   <div style="display:flex;flex-direction:column;gap:14px">
@@ -306,7 +308,6 @@ function bienvenida(){
   <div style="display:flex;flex-direction:column;gap:10px">
    <button class="btn" style="background:#fff;color:var(--rio)" data-act="entrar">Ver el río ahora</button>
    <p class="peq" style="text-align:center;opacity:.9">No necesitas cuenta para mirar. Es una plataforma ciudadana; no es un canal oficial de gobierno ni sustituye una denuncia formal.</p>
-   <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px"><span class="peq" style="opacity:.8">Una iniciativa de</span><img src="marca/cra-simbolo.png" alt="" width="34" height="34" class="cra-bl"><img src="marca/cra-nombre-negro.jpg" alt="Ciudadanos por el Río Atoyac" height="38" class="cra-nb"></div>
    <p class="peq" style="text-align:center;opacity:.75">Prototipo con datos de ejemplo.</p>
   </div></div>`;
 }
@@ -381,7 +382,9 @@ const PLANTAS=[
  {n:'PTAR Juárez Coronaco',lugar:'Puebla',obra:'Construcción nueva',av:'etapa final',pct:null,extra:'Inversión de casi 100 millones de pesos',c:null}];
 const COLECTORES={lugares:'Tlahuapan, San Matías Tlalancaleca, Tlaxco, Atlangatepec, Tecomalucan y Acopinalco',inv:'casi 180 millones de pesos'};
 const FUENTE_OBRAS={t:'Conagua, comunicado del 5 nov 2026',u:'https://www.gob.mx/conagua/prensa/conagua-registra-avances-significativos-en-infraestructura-para-el-saneamiento-y-restauracion-del-rio-atoyac-en-tlaxcala-y-puebla?idiom=es'};
-const CAPAS={cuadricula:true,denuncias:true,plantas:true};let periodo='todo';
+const CAPAS={cuadricula:true,denuncias:true,plantas:true,barrancas:false};
+const enCAA=(la,lo)=>la>=CAA.s&&la<=CAA.n&&lo>=CAA.o&&lo<=CAA.e;
+const INV=(typeof PTAR_INV!=='undefined'?PTAR_INV:[]).map(r=>({e:r[0],mun:r[1],loc:r[2],n:r[3],proc:r[4],cap:r[5],q:r[6],rec:r[7],resp:r[8],c:r[9]!=null?[r[9],r[10]]:null,niv:r[11]})).filter(p=>p.c&&enCAA(p.c[0],p.c[1]));let periodo='todo';
 const celdaDe=(lat,lng)=>{const f=Math.floor((CAA.n-lat)/CAA.paso),c=Math.floor((lng-CAA.o)/CAA.paso);return f<0||c<0||lat<CAA.s||lng>CAA.e?null:String.fromCharCode(65+c)+(f+1)};
 function casosPeriodo(){const d={mes:30,seis:182,todo:1e5}[periodo];return visibles().filter(c=>c.creado>=Date.now()-d*DIA)}
 function mapa(){
@@ -389,7 +392,7 @@ function mapa(){
   return `<div style="flex:1;display:flex;flex-direction:column;position:relative">
    <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;background:var(--papel);border-bottom:1px solid var(--linea)">
      <div class="top"><button class="back" data-go="#rio" aria-label="Volver">${ic('back','g')}</button><b class="h2" style="flex:1">Cuenca Alta del Atoyac</b></div>
-     <div style="display:flex;gap:6px;overflow-x:auto">${cap('cuadricula','Secciones','grid')}${cap('denuncias','Denuncias','drop')}${cap('plantas','Plantas','factory')}</div>
+     <div style="display:flex;gap:6px;overflow-x:auto">${cap('cuadricula','Secciones','grid')}${cap('denuncias','Denuncias','drop')}${cap('plantas','Plantas','factory')}${cap('barrancas','Barrancas','waves')}</div>
      ${CAPAS.cuadricula?`<div class="seg">${[['mes','30 días'],['seis','6 meses'],['todo','Todo']].map(([k,n])=>`<button class="${periodo===k?'on':''}" data-act="periodo" data-v="${k}">${n}</button>`).join('')}</div>`:''}
    </div>
    <div id="mapa" role="region" aria-label="Mapa de la cuenca alta del río Atoyac"></div>
@@ -412,7 +415,12 @@ function iniciaMapa(tid){
       if(n)L.marker([lat-CAA.paso/2,lng+CAA.paso/2],{interactive:false,icon:L.divIcon({className:'',html:`<span style="font:700 11px var(--c);color:#15212B">${k}</span>`,iconSize:[24,14]})}).addTo(mapaObj);
     }
   }
+  if(CAPAS.barrancas&&typeof BARRANCAS_TRAZOS!=='undefined'){
+    BARRANCAS_TRAZOS.forEach(([n,pts])=>L.polyline(pts,{color:'#2C7FB8',weight:3,opacity:.85}).bindPopup(`<b>${esc(n)}</b><br><span style="font-size:12px">Barrancas de Puebla (KMZ de la asociación)</span>`).addTo(mapaObj));
+    BARRANCAS_INEGI.forEach(([n,la,lo])=>L.circleMarker([la,lo],{radius:3,color:'#2C7FB8',weight:1,fillColor:'#fff',fillOpacity:1}).bindPopup(`<b>${esc(n)}</b><br><span style="font-size:12px">Barranca · INEGI</span>`).addTo(mapaObj));
+  }
   if(CAPAS.denuncias)cs.forEach(c=>{const m=L.circleMarker([c.lat,c.lng],{radius:5+Math.min(10,c.testigos),color:'#fff',weight:2,fillColor:c.estado==='entregado'?'#1F5F8B':'#C2410C',fillOpacity:.95}).addTo(mapaObj);m.on('click',e=>{L.DomEvent.stopPropagation(e);fichaMapa(c)})});
+  if(CAPAS.plantas)INV.forEach(p=>{const r=Math.max(6,Math.min(16,4+Math.sqrt(p.q||0)/2));L.circleMarker(p.c,{radius:r,color:'#fff',weight:2,fillColor:'#2E7D4F',fillOpacity:.85}).bindPopup(`<b>PTAR ${esc(p.n)}</b><br><span style="font-size:12px">${esc(p.loc)}, ${esc(p.mun)}, ${p.e}<br>${esc(p.proc)}<br>Capacidad ${p.cap} l/s · trata ${p.q} l/s<br>Descarga a: ${p.rec==='Sin información'?'sin información':esc(p.rec)}<br>Opera: ${esc(p.resp)}<br><i>Ubicación aproximada (${p.niv==='municipio'?'cabecera municipal':'localidad'})</i></span>`).addTo(mapaObj)});
   if(CAPAS.plantas)PLANTAS.filter(p=>p.c).forEach(p=>{const m=L.marker(p.c,{icon:L.divIcon({className:'',html:`<span style="display:flex;width:30px;height:30px;border-radius:8px;background:#2E7D4F;color:#fff;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)">${ic('factory','p')}</span>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(mapaObj);m.on('click',()=>fichaPlanta())});
   if(tid){const t=tramo(tid);t.c&&mapaObj.setView(t.c,12)}
   leyenda();
@@ -420,7 +428,8 @@ function iniciaMapa(tid){
 function leyenda(){document.getElementById('ficha').innerHTML=`<div class="box peq" style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 12px;margin-right:64px">
   ${CAPAS.cuadricula?`<span style="display:flex;gap:2px">${['#FBE4D8','#F2B48F','#E07A45','#C2410C','#7A2906'].map(c=>`<i style="width:12px;height:12px;background:${c}"></i>`).join('')}</span>Más denuncias`:''}
   ${CAPAS.denuncias?`<span style="width:12px;height:12px;border-radius:50%;background:#C2410C"></span>Abierta<span style="width:12px;height:12px;border-radius:50%;background:#1F5F8B"></span>Entregada`:''}
-  ${CAPAS.plantas?`<button style="display:flex;gap:6px;align-items:center;min-height:32px;color:var(--ok);font-weight:700" data-act="verPlantas"><span style="width:12px;height:12px;border-radius:3px;background:#2E7D4F"></span>Plantas</button>`:''}</div>`}
+  ${CAPAS.plantas?`<button style="display:flex;gap:6px;align-items:center;min-height:32px;color:var(--ok);font-weight:700" data-act="verPlantas"><span style="width:12px;height:12px;border-radius:3px;background:#2E7D4F"></span>Obras</button><span style="width:12px;height:12px;border-radius:50%;background:#2E7D4F"></span>PTAR en operación`:''}
+  ${CAPAS.barrancas?`<span style="width:16px;height:3px;background:#2C7FB8"></span>Barrancas`:''}</div>`}
 function fichaCelda(k,n,cs){const en=cs.filter(c=>celdaDe(c.lat,c.lng)===k),tipos={};en.forEach(c=>tipos[c.tipo]=(tipos[c.tipo]||0)+c.testigos);const top=Object.entries(tipos).sort((a,b)=>b[1]-a[1])[0];
   document.getElementById('ficha').innerHTML=`<div class="box" style="margin-right:64px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Sección ${k}</b><button data-act="cerrarFicha" aria-label="Cerrar" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center">${ic('x')}</button></div>
   <div class="peq mut">${n?`${n} registros en ${en.length} caso${en.length>1?'s':''} · lo más registrado: ${TIPOS[top[0]].n}`:'Sin registros en este periodo'}</div>
@@ -429,7 +438,11 @@ function fichaMapa(c){document.getElementById('ficha').innerHTML=`<button class=
 function fichaPlanta(){ACC.verPlantas()}
 function listaPlantas(){return `<div class="box lista" style="padding:0 16px">${PLANTAS.map(p=>`<div class="fila" style="align-items:flex-start"><span class="circ" style="background:var(--ok-claro);color:var(--ok)">${ic('factory')}</span><div style="flex:1"><b>${p.n}</b><div class="peq mut">${p.lugar} · ${p.obra}</div>${p.pct?`<div class="barra" style="margin-top:6px"><i style="width:${p.pct}%;background:var(--ok)"></i></div>`:''}<div class="peq" style="margin-top:4px"><b>Avance: ${p.av}</b>${p.extra?' · '+p.extra:''}</div>${p.c?'':'<div class="peq mut">Ubicación exacta por confirmar; no aparece en el mapa.</div>'}</div></div>`).join('')}
   <div class="fila" style="align-items:flex-start"><span class="circ" style="background:var(--rio-claro);color:var(--rio)">${ic('waves')}</span><div style="flex:1"><b>Colectores</b><div class="peq mut">${COLECTORES.lugares}</div><div class="peq">Inversión conjunta: ${COLECTORES.inv}</div></div></div></div>
-  <a class="peq" style="color:var(--rio);font-weight:700;display:flex;gap:6px;align-items:center;min-height:44px" href="${FUENTE_OBRAS.u}" target="_blank" rel="noopener">${ic('link','p')}Fuente: ${FUENTE_OBRAS.t}</a>`}
+  <a class="peq" style="color:var(--rio);font-weight:700;display:flex;gap:6px;align-items:center;min-height:44px" href="${FUENTE_OBRAS.u}" target="_blank" rel="noopener">${ic('link','p')}Fuente: ${FUENTE_OBRAS.t}</a>
+  ${INV.length?`<b class="h3" style="display:block;margin:16px 0 4px">En operación en la cuenca · ${INV.length} plantas</b>
+  <div class="peq mut" style="margin-bottom:8px">Trata en total ${Math.round(INV.reduce((a,p)=>a+(p.q||0),0)).toLocaleString('es-MX')} l/s. Ordenadas de mayor a menor caudal. Ubicación aproximada por localidad.</div>
+  <div class="box lista" style="padding:0 16px">${[...INV].sort((a,b)=>b.q-a.q).map(p=>`<div class="fila" style="align-items:flex-start"><span class="circ" style="background:var(--ok-claro);color:var(--ok)">${ic('factory')}</span><div style="flex:1"><b>${esc(p.n)}</b><div class="peq mut">${esc(p.loc)}, ${esc(p.mun)} · ${p.e}</div><div class="peq">Trata ${p.q} de ${p.cap} l/s · ${p.rec==='Sin información'?'destino sin información':'descarga a '+esc(p.rec)}</div></div></div>`).join('')}</div>
+  <div class="peq mut" style="padding:8px 0">Fuente: Conagua, Inventario Nacional de Plantas Municipales de Tratamiento de Aguas Residuales en Operación, diciembre 2024.</div>`:''}`}
 
 /* ================= 3 registrar · cámara ================= */
 let geo=null,geoW=null;
@@ -607,7 +620,7 @@ function yo(){
    <button class="fila" data-act="legal" data-v="terminos"><span style="flex:1">Términos de uso</span>${ic('chev')}</button>
    <button class="fila" data-act="legal" data-v="profepa"><span style="flex:1">Cómo presentar una denuncia formal</span>${ic('chev')}</button>
    ${S.alias?`<button class="fila" data-act="eliminar" style="color:#8A2E08"><span style="flex:1">Eliminar mi cuenta</span>${ic('chev')}</button>`:''}</div>
-  <div class="cra-tarjeta"><span class="peq mut">Grita por el Atoyac es una plataforma de</span><img src="marca/cra-nombre-color.jpg" alt="Ciudadanos por el Río Atoyac" style="width:220px;max-width:100%;height:auto"><span class="peq mut">Asociación ciudadana de Puebla y Tlaxcala por el saneamiento del río.</span></div>
+  <div class="cra-tarjeta"><span class="peq mut">Grita por el Atoyac es una plataforma de</span><img src="marca/cra-nombre-color.jpg" alt="Ciudadanos por el Río Atoyac" style="width:220px;max-width:100%;height:auto"><span class="peq mut">Asociación ciudadana de Puebla y Tlaxcala por el saneamiento del río.</span><a class="btn sec mini" href="${WEB}" target="_blank" rel="noopener">${ic('link')}ciudadanosporelatoyac.org</a><a class="btn sec mini" href="tel:${LINEA.tel}">${ic('phone')}${LINEA.ver}</a></div>
   <div class="box" style="background:var(--papel2)">
    <div class="peq" style="font-weight:700;letter-spacing:.06em;color:var(--tinta2)">VISTA DE PRUEBA</div>
    <label class="check" style="margin-top:8px"><input type="checkbox" data-act="rol" ${S.rol==='equipo'?'checked':''}><span>Ver como equipo de la asociación</span></label>
@@ -745,9 +758,11 @@ function informe(tid){
 }
 
 /* ================= acciones ================= */
-const LINEA={tel:'',wa:''}; // pendiente: número de la línea directa
+const LINEA={tel:'+522224840171',wa:'522224840171',ver:'222 484 0171'};
+const WEB='https://www.ciudadanosporelatoyac.org';
 const ACC={
   linea(){hoja(`<h2 class="h2">Línea directa de denuncia ciudadana</h2>
+    <div class="tt" style="font-size:28px;color:var(--rio)">${LINEA.ver}</div><span class="peq mut" style="margin-top:-8px">Llamadas y WhatsApp</span>
     <p>Habla con el equipo de la asociación si necesitas ayuda para registrar algo o quieres reportar una descarga en este momento.</p>
     <a class="btn rio" ${LINEA.tel?`href="tel:${LINEA.tel}"`:'aria-disabled="true" style="opacity:.55;pointer-events:none"'}>${ic('phone')}Llamar</a>
     <a class="btn sec" ${LINEA.wa?`href="https://wa.me/${LINEA.wa}" target="_blank" rel="noopener"`:'aria-disabled="true" style="opacity:.55;pointer-events:none"'}>${ic('msg')}Escribir por WhatsApp</a>

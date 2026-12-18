@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Río Atoyac · Prototipo</title>
+<meta name="theme-color" content="#2F6F73">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --acento:#2F6F73; --acento-osc:#245A5D; --acento-claro:#E3EFEF;
+  --marca:#8FA82B; --fondo:#F3F5F8; --tarjeta:#fff; --texto:#1F2A37; --sec:#4A5565; --linea:#DCE1E8; --gris:#8A94A3;
+  --ok:#2F7D5B; --ok-f:#E4F1EA; --ok-t:#1F5C42;
+  --at:#B7791F; --at-f:#FBF1DE; --at-t:#8A5A12;
+  --mal:#B23B3B; --mal-f:#F8E4E4; --mal-t:#8E2C2C;
+  --info-f:#E6EEF7; --info-t:#2B5C96;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:#D9DEE5;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.tel{max-width:430px;height:100%;margin:0 auto;background:var(--fondo);position:relative;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:600px){body{padding:16px 0}.tel{height:calc(100% - 0px);max-height:900px;border-radius:24px;box-shadow:0 2px 12px rgba(0,0,0,.12)}}
+.proto{background:#1F2A37;color:#fff;font-size:12px;text-align:center;padding:4px 8px;flex:none}
+.proto b{color:#F5D27A;font-weight:600}
+header.barra{flex:none;display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--tarjeta);border-bottom:1px solid var(--linea);min-height:56px}
+header.barra h1{font-size:17px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-ico{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;margin:-8px}
+.btn-ico:active{background:var(--fondo)}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pant{padding:16px 16px 24px}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--tarjeta);border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:12px;color:var(--sec);min-height:56px}
+nav.tabs button.act{color:var(--acento);font-weight:600}
+nav.tabs .rep{color:#fff}
+nav.tabs .rep span.c{width:48px;height:48px;border-radius:50%;background:var(--acento);display:grid;place-items:center;margin-top:-18px;border:4px solid var(--tarjeta)}
+nav.tabs .rep em{font-style:normal;color:var(--acento);font-weight:600}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:18px;height:18px}
+h2{font-size:20px;font-weight:700;margin-bottom:4px}
+h3{font-size:17px;font-weight:700;margin:20px 0 8px}
+.sub{color:var(--sec);font-size:15px}
+.peq{font-size:13px;color:var(--sec)}
+.tarj{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:14px;margin-bottom:12px}
+.fila{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column;gap:4px}
+.flex1{flex:1;min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 18px;border-radius:12px;font-weight:600;font-size:17px;width:100%}
+.btn.pri{background:var(--acento);color:#fff}
+.btn.pri:active{background:var(--acento-osc)}
+.btn.pri:disabled{background:#B7C3C4;cursor:not-allowed}
+.btn.sec{background:var(--tarjeta);border:1.5px solid var(--linea);color:var(--texto)}
+.btn.peli{background:var(--tarjeta);border:1.5px solid var(--mal);color:var(--mal-t)}
+.btn.grande{min-height:72px;font-size:20px;border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--ok-f);color:var(--ok-t)} .chip.at{background:var(--at-f);color:var(--at-t)} .chip.mal{background:var(--mal-f);color:var(--mal-t)} .chip.gr{background:#EEF0F3;color:var(--sec)} .chip.in{background:var(--info-f);color:var(--info-t)}
+.chip svg.i{width:14px;height:14px}
+.marca{line-height:1}
+.marca small{display:block;font-size:13px;letter-spacing:.06em;color:var(--marca);font-weight:700}
+.marca small span{font-weight:400;color:var(--acento)}
+.marca b{font-size:34px;font-weight:800;color:var(--marca);letter-spacing:.02em}
+.hero{background:var(--tarjeta);border:1px solid var(--linea);border-radius:16px;padding:18px;margin-bottom:16px}
+.cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.cifra{background:var(--fondo);border-radius:12px;padding:10px}
+.cifra b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.1}
+.cifra span{font-size:13px;color:var(--sec)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acceso{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.acceso svg.i{color:var(--acento)}
+.acceso b{font-size:15px}
+.acceso span{font-size:13px;color:var(--sec)}
+.lista-rep{display:flex;flex-direction:column;gap:10px}
+.rep-it{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:10px}
+.mini{width:64px;height:64px;border-radius:10px;overflow:hidden;flex:none;background:#cfd8dc}
+.mini svg{width:100%;height:100%;display:block}
+.rep-it b{font-size:15px;display:block}
+.pasos{display:flex;gap:6px;margin-bottom:16px}
+.pasos i{flex:1;height:5px;border-radius:3px;background:var(--linea)}
+.pasos i.h{background:var(--acento)}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opc{background:var(--tarjeta);border:1.5px solid var(--linea);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:92px}
+.opc svg.i{color:var(--acento)}
+.opc.sel{border-color:var(--acento);background:var(--acento-claro);box-shadow:inset 0 0 0 1px var(--acento)}
+.opc b{font-size:15px}
+.opc span{font-size:13px;color:var(--sec)}
+.foto{border-radius:14px;overflow:hidden;background:#cfd8dc;position:relative}
+.foto svg{display:block;width:100%;height:auto}
+.foto .et{position:absolute;left:8px;top:8px}
+.aviso{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;font-size:13px;margin:12px 0}
+.aviso.ok{background:var(--ok-f);color:var(--ok-t)} .aviso.at{background:var(--at-f);color:var(--at-t)} .aviso.in{background:var(--info-f);color:var(--info-t)} .aviso.mal{background:var(--mal-f);color:var(--mal-t)}
+.aviso svg.i{width:18px;height:18px;margin-top:1px}
+label.campo{display:block;font-weight:600;margin:14px 0 6px}
+textarea,input[type=text],input[type=email],select{width:100%;border:1.5px solid var(--linea);border-radius:12px;padding:12px;background:var(--tarjeta);min-height:48px}
+textarea{min-height:96px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acento);outline-offset:1px;border-color:var(--acento)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--acento);flex:none;margin-top:1px}
+.mapa{height:260px;border-radius:14px;overflow:hidden;border:1px solid var(--linea);background:#e5e9ee}
+.mapa.alto{height:calc(100% - 0px)}
+.pant-mapa{position:relative;height:100%;display:flex;flex-direction:column}
+.pant-mapa .mapa{flex:1;border-radius:0;border:0;height:auto}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--tarjeta);border-bottom:1px solid var(--linea);flex:none}
+.filtros button{white-space:nowrap;border:1.5px solid var(--linea);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;min-height:36px;background:var(--tarjeta)}
+.filtros button.act{background:var(--acento);color:#fff;border-color:var(--acento)}
+.leyenda{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(255,255,255,.95);border-radius:10px;padding:8px 10px;font-size:12px;border:1px solid var(--linea)}
+.leyenda .g{height:8px;width:120px;border-radius:4px;background:linear-gradient(90deg,#3B7DD8,#4CB050,#F2C230,#E0702A,#C0392B);margin:4px 0}
+.vista-tog{position:absolute;right:12px;top:12px;z-index:500;display:flex;background:#fff;border-radius:10px;border:1px solid var(--linea);overflow:hidden}
+.vista-tog button{padding:8px 12px;font-size:13px;font-weight:600;min-height:40px}
+.vista-tog button.act{background:var(--acento);color:#fff}
+.barras{display:flex;flex-direction:column;gap:10px}
+.barra-f{display:grid;grid-template-columns:110px 1fr 36px;gap:8px;align-items:center;font-size:13px}
+.barra-f .t{height:14px;background:#EEF0F3;border-radius:7px;overflow:hidden}
+.barra-f .t i{display:block;height:100%;background:#6F9BCB;border-radius:7px}
+.barra-f b{text-align:right;font-variant-numeric:tabular-nums}
+.colmes{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:8px}
+.colmes div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--sec);height:100%;justify-content:flex-end}
+.colmes i{display:block;width:100%;background:#6F9BCB;border-radius:6px 6px 2px 2px}
+.colmes b{color:var(--texto);font-variant-numeric:tabular-nums}
+.linea-t{position:relative;padding-left:28px}
+.linea-t .e{position:relative;padding-bottom:16px}
+.linea-t .e:before{content:"";position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--linea);border:2px solid var(--tarjeta);box-shadow:0 0 0 2px var(--linea)}
+.linea-t .e.h:before{background:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.linea-t .e.a:before{background:var(--acento);box-shadow:0 0 0 2px var(--acento)}
+.linea-t:before{content:"";position:absolute;left:12px;top:8px;bottom:20px;width:2px;background:var(--linea)}
+.linea-t b{display:block;font-size:15px}
+.tabla{width:100%;border-collapse:collapse;font-size:13px}
+.tabla td,.tabla th{padding:8px 6px;border-bottom:1px solid var(--linea);text-align:left;vertical-align:top}
+.tabla th{color:var(--sec);font-weight:600}
+.menu-l{display:flex;flex-direction:column;background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+.menu-l button{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;border-bottom:1px solid var(--linea);min-height:56px}
+.menu-l button:last-child{border-bottom:0}
+.menu-l button svg.i{color:var(--acento)}
+.menu-l .flecha{margin-left:auto;color:var(--gris)}
+.folio{font-size:34px;font-weight:800;letter-spacing:.04em;color:var(--acento);font-variant-numeric:tabular-nums}
+.centro{text-align:center}
+.vacio{padding:32px 16px;text-align:center;color:var(--sec)}
+.pie-fijo{position:sticky;bottom:0;background:linear-gradient(transparent,var(--fondo) 30%);padding:16px 0 4px;margin-top:8px}
+.rol{display:flex;background:#EEF0F3;border-radius:12px;padding:4px;gap:4px}
+.rol button{flex:1;padding:10px;border-radius:9px;font-weight:600;font-size:13px;min-height:40px}
+.rol button.act{background:var(--tarjeta);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.revisa{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.revisa div{display:flex;gap:8px;align-items:center;font-size:13px}
+.ranking li{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linea)}
+.ranking .pos{width:32px;height:32px;border-radius:50%;background:var(--acento-claro);color:var(--acento);display:grid;place-items:center;font-weight:700;flex:none}
+.toast{position:absolute;left:16px;right:16px;bottom:76px;background:#1F2A37;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;z-index:2000;display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.ver{opacity:1;transform:none}
+.leaflet-container{font:inherit}
+.osm-suave{filter:saturate(.35) brightness(1.04)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="tel" id="tel">
+  <div class="proto">PROTOTIPO · <b>todos los datos son de ejemplo</b> · no se envía nada</div>
+  <header class="barra" id="barra"></header>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script>
+/* ============ Íconos (Lucide, trazo 2) ============ */
+const ICO={
+ inicio:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ mapa:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+ mas:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+ datos:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+ menu:'<path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/>',
+ camara:'<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+ imagen:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+ pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+ ok:'<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+ alerta:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ reloj:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ atras:'<path d="m15 18-6-6 6-6"/>',
+ der:'<path d="m9 18 6-6-6-6"/>',
+ cerrar:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ escudo:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+ ojo:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+ ojoNo:'<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+ gota:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+ fabrica:'<path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/>',
+ viento:'<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+ basura:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ pez:'<path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>',
+ otro:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+ lista:'<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+ noticia:'<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>',
+ trofeo:'<path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/>',
+ acuerdo:'<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+ moderar:'<path d="M9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+ doc:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+ usuario:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ candado:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ enviar:'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+ capas:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+ sinSenal:'<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>'
+};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`;
+
+/* ============ Datos de ejemplo ============ */
+const TIPOS=[
+ {id:'espuma',t:'Espuma o color raro',d:'Agua con espuma, teñida o turbia',ic:'gota'},
+ {id:'descarga',t:'Descarga de tubería',d:'Tubo o canal que vierte al río',ic:'fabrica'},
+ {id:'olor',t:'Olor fuerte',d:'Olor químico o a drenaje',ic:'viento'},
+ {id:'residuos',t:'Residuos en el cauce',d:'Basura, cascajo o llantas',ic:'basura'},
+ {id:'fauna',t:'Peces o fauna muerta',d:'Animales muertos en el agua',ic:'pez'},
+ {id:'otro',t:'Otra observación',d:'Algo que no está en la lista',ic:'otro'}
+];
+const tipo=id=>TIPOS.find(x=>x.id===id)||TIPOS[5];
+/* Trazos aproximados de ejemplo (no oficiales) */
+const RIOS={
+ 'Atoyac':[[19.29,-98.44],[19.24,-98.38],[19.19,-98.33],[19.12,-98.27],[19.06,-98.23],[19.01,-98.21],[18.97,-98.17],[18.94,-98.13]],
+ 'Zahuapan':[[19.58,-98.13],[19.50,-98.16],[19.42,-98.19],[19.34,-98.23],[19.27,-98.26],[19.20,-98.31]],
+ 'Alseseca':[[19.16,-98.09],[19.11,-98.14],[19.06,-98.17],[19.01,-98.18],[18.96,-98.16]]
+};
+/* Centros aproximados de municipios (solo para el ejemplo) */
+const MUNIS={'Atoyac':[['San Martín Texmelucan',19.284,-98.433],['Huejotzingo',19.159,-98.408],['Coronango',19.13,-98.29],['Cuautlancingo',19.09,-98.27],['San Andrés Cholula',19.03,-98.29],['Puebla',19.04,-98.20]],'Zahuapan':[['Tlaxco',19.61,-98.12],['Apizaco',19.41,-98.14],['Tlaxcala',19.31,-98.24],['Panotla',19.31,-98.27],['Tepetitla',19.27,-98.37]],'Alseseca':[['Puebla',19.04,-98.20],['Amozoc',19.04,-98.04]]};
+function muniCercano(rio,lat,lng){let b=null,dm=1e9;for(const[m,a,o]of MUNIS[rio]){const d=(a-lat)**2+(o-lng)**2;if(d<dm){dm=d;b=m}}return b}
+const ESTADOS={revision:{t:'En revisión',c:'at',ic:'reloj'},publicado:{t:'Publicado',c:'ok',ic:'ok'},informe:{t:'En informe',c:'in',ic:'doc'},entregado:{t:'Entregado con acuse',c:'in',ic:'acuerdo'},rechazado:{t:'No publicado',c:'gr',ic:'cerrar'}};
+function rnd(s){let x=s;return()=>{x=(x*9301+49297)%233280;return x/233280}}
+function generar(){
+  const r=rnd(7),out=[];const tps=['espuma','espuma','descarga','descarga','olor','residuos','residuos','fauna','otro'];
+  const est=['publicado','publicado','publicado','informe','entregado','publicado','revision'];
+  let n=101;
+  for(const [rio,pts] of Object.entries(RIOS)){
+    const cant=rio==='Atoyac'?30:rio==='Zahuapan'?18:14;
+    for(let k=0;k<cant;k++){
+      const seg=Math.floor(r()*(pts.length-1)),f=r();
+      const a=pts[seg],b=pts[seg+1];
+      const lat=a[0]+(b[0]-a[0])*f+(r()-.5)*.012, lng=a[1]+(b[1]-a[1])*f+(r()-.5)*.012;
+      const ini=new Date(2026,6,1).getTime(),fin=Date.now()-36e5;
+      const fecha=new Date(ini+r()*(fin-ini));fecha.setHours(7+Math.floor(r()*11),Math.floor(r()*60));
+      const t=tps[Math.floor(r()*tps.length)];
+      out.push({id:'ATY-'+String(n++).padStart(6,'0'),tipo:t,rio,muni:muniCercano(rio,lat,lng),lat,lng,fecha:fecha.toISOString(),enSitio:r()>.18,estado:est[Math.floor(r()*est.length)],alias:['Rio_Vivo','Xochi.T','Equipo Zahuapan 2','Mapeo Alseseca','Brigada BUAP','Ana_P'][Math.floor(r()*6)],desc:descEj(t),apoyos:Math.floor(r()*40)});
+    }
+  }
+  return out;
+}
+function descEj(t){return{espuma:'Se observa espuma blanca acumulada junto al puente; presunta descarga aguas arriba.',descarga:'Tubo de concreto vierte agua de color oscuro al cauce; presunta descarga sin tratamiento.',olor:'Olor químico intenso en la ribera desde temprano.',residuos:'Acumulación de bolsas, cascajo y llantas en la orilla.',fauna:'Se observan varios peces muertos en la orilla.',otro:'Cambio de color del agua en el tramo, sin causa visible.'}[t]}
+
+const EST={
+  reportes:[], mios:[], rol:'ciudadano', alias:'', acepto:false, filtroRio:'Todos', vistaMapa:'calor',
+};
+function cargar(){
+  try{const g=JSON.parse(localStorage.getItem('aty-proto')||'{}');Object.assign(EST,g)}catch(e){}
+  if(!EST.reportes||!EST.reportes.length) EST.reportes=generar();
+}
+function guardar(){localStorage.setItem('aty-proto',JSON.stringify({reportes:EST.reportes,mios:EST.mios,rol:EST.rol,alias:EST.alias,acepto:EST.acepto}))}
+
+const ACUERDOS=[
+ {mesa:'Mesa 1 · Puebla',fecha:'2026-03-12',acuerdo:'Compartir mensualmente los datos de la red de monitoreo en formato abierto.',resp:'Organismo operador (ejemplo)',estado:'cumplido'},
+ {mesa:'Mesa 1 · Puebla',fecha:'2026-03-12',acuerdo:'Recorrido conjunto al tramo con más reportes de espuma.',resp:'Comité juvenil Puebla',estado:'avance'},
+ {mesa:'Mesa 2 · Tlaxcala',fecha:'2026-04-20',acuerdo:'Revisar en clínica técnica la propuesta de reglamento municipal de descargas.',resp:'Academia aliada (ejemplo)',estado:'avance'},
+ {mesa:'Mesa 3 · Biestatal',fecha:'2026-06-05',acuerdo:'Entregar el primer informe consolidado de observaciones validadas.',resp:'Coordinación del proyecto',estado:'pendiente'}
+];
+const NOTICIAS=[
+ {f:'15 dic',t:'Así funciona la moderación de reportes',d:'Ningún reporte se publica sin revisión humana. Te explicamos los criterios.'},
+ {f:'02 dic',t:'Río El Pueblito: recuperar un río por tramos',d:'Caso de Querétaro que muestra que la rehabilitación es gradual y posible.'},
+ {f:'20 nov',t:'Primera jornada de campo en el Zahuapan',d:'El equipo juvenil levantó registros georreferenciados en tres puntos.'}
+];
+
+/* ============ Fotos simuladas (SVG) ============ */
+function fotoSVG(t,opts={}){
+  const agua={espuma:'#8FA3A0',descarga:'#5F6B5A',olor:'#7C8B7A',residuos:'#7D8F8C',fauna:'#7F918D',otro:'#8A7F6A'}[t]||'#7D8F8C';
+  const blur=opts.blur!==false;
+  let extra='';
+  if(t==='espuma') extra='<g fill="#F4F6F5">'+[[60,150,40],[120,160,55],[200,150,35],[250,165,45],[90,175,30],[170,178,40]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r/3}" opacity=".9"/>`).join('')+'</g>';
+  if(t==='descarga') extra='<rect x="10" y="98" width="70" height="26" rx="4" fill="#9A9A94"/><rect x="74" y="94" width="10" height="34" rx="2" fill="#7E7E78"/><path d="M84 112 q30 10 40 50 l-14 0 q-8 -30 -26 -40z" fill="#3E3A32" opacity=".85"/>';
+  if(t==='residuos') extra='<g><rect x="40" y="150" width="28" height="16" fill="#D9D2C3" transform="rotate(-12 54 158)"/><circle cx="150" cy="160" r="14" fill="none" stroke="#2A2A2A" stroke-width="7"/><path d="M200 150 l26 -6 l6 18 l-26 6z" fill="#E7E1CF"/><ellipse cx="250" cy="170" rx="16" ry="7" fill="#3D6FA3"/></g>';
+  if(t==='fauna') extra='<g fill="#C9CDC4"><ellipse cx="110" cy="160" rx="22" ry="7"/><path d="M88 160 l-10 -7 l0 14z"/><ellipse cx="190" cy="168" rx="18" ry="6"/><path d="M172 168 l-9 -6 l0 12z"/></g>';
+  if(t==='olor') extra='<g fill="none" stroke="#D8DDD3" stroke-width="3" opacity=".8"><path d="M90 140 q10 -12 0 -24 q-10 -12 0 -24"/><path d="M150 140 q10 -12 0 -24 q-10 -12 0 -24"/><path d="M210 140 q10 -12 0 -24 q-10 -12 0 -24"/></g>';
+  const id='b'+Math.random().toString(36).slice(2,7);
+  const persona=opts.persona?`<g><circle cx="262" cy="74" r="11" fill="#C79A7A" ${blur?`filter="url(#${id})"`:''}/><rect x="252" y="85" width="20" height="30" rx="6" fill="#3A5A7A"/></g>`:'';
+  const auto=opts.auto?`<g><rect x="200" y="62" width="58" height="24" rx="6" fill="#B94A3A"/><rect x="208" y="52" width="38" height="14" rx="4" fill="#B94A3A"/><circle cx="214" cy="88" r="6" fill="#222"/><circle cx="246" cy="88" r="6" fill="#222"/><rect x="220" y="76" width="22" height="8" fill="#F3F3F3" ${blur?`filter="url(#${id})"`:''}/>${blur?'':'<text x="231" y="83" font-size="7" text-anchor="middle" fill="#111" font-family="monospace">TLX-123</text>'}</g>`:'';
+  return `<svg viewBox="0 0 300 200" role="img" aria-label="Foto de ejemplo: ${tipo(t).t}"><defs><filter id="${id}"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <rect width="300" height="200" fill="#C9D6DB"/><rect y="0" width="300" height="70" fill="#D6E2E7"/>
+  <path d="M0 70 L80 58 L150 66 L230 54 L300 64 L300 110 L0 120z" fill="#8C9A6B"/>
+  <path d="M0 120 Q150 100 300 112 L300 200 L0 200z" fill="${agua}"/>
+  <path d="M0 132 Q150 118 300 128" stroke="#fff" stroke-opacity=".25" fill="none" stroke-width="2"/>
+  ${extra}${auto}${persona}</svg>`;
+}
+
+/* ============ Utilidades ============ */
+const $=s=>document.querySelector(s);
+const fmtF=iso=>{const d=new Date(iso);return d.toLocaleDateString('es-MX',{day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})};
+const chipEstado=e=>{const s=ESTADOS[e];return `<span class="chip ${s.c}">${ic(s.ic)}${s.t}</span>`};
+function toast(m,i='ok'){const t=$('#toast');t.innerHTML=ic(i)+m;t.classList.add('ver');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('ver'),2600)}
+function barra(titulo,atras){ $('#barra').innerHTML=(atras?`<button class="btn-ico" aria-label="Regresar" onclick="${typeof atras==='string'?atras:'history.back()'}">${ic('atras')}</button>`:'')+`<h1>${titulo}</h1>`+(EST.rol!=='ciudadano'?`<span class="chip in">${ic('escudo')}${EST.rol==='moderador'?'Moderador':'Coordinación'}</span>`:'') }
+function tabs(act){
+  const t=[['inicio','Inicio','inicio'],['mapa','Mapa','mapa'],['reportar','Reportar','mas'],['datos','Datos','datos'],['mas','Más','menu']];
+  $('#tabs').innerHTML=t.map(([h,l,i])=>h==='reportar'?`<button class="rep" onclick="ir('reportar')" aria-label="Hacer un reporte"><span class="c">${ic(i)}</span><em>${l}</em></button>`:`<button class="${act===h?'act':''}" onclick="ir('${h}')">${ic(i)}<span>${l}</span></button>`).join('');
+  $('#tabs').style.display=act===null?'none':'';
+}
+function ir(h){location.hash=h}
+const publicos=()=>EST.reportes.filter(r=>r.estado!=='revision'&&r.estado!=='rechazado');
+let mapaObj=null;
+function limpiarMapa(){if(mapaObj){mapaObj.remove();mapaObj=null}}
+function hayLeaflet(){return typeof L!=='undefined'}
+
+/* ============ Pantallas ============ */
+const P={};
+
+P.bienvenida=()=>{
+  barra('Bienvenida');tabs(null);
+  return `<div class="pant">
+   <div class="hero"><div class="marca"><small>CIUDADANOS <span>POR EL RÍO</span></small><b>ATOYAC</b></div>
+   <p class="sub" style="margin-top:12px">Mapa ciudadano de la cuenca del Alto Atoyac: Atoyac, Zahuapan y Alseseca.</p></div>
+   <div class="tarj"><div class="fila">${ic('camara')}<div><b>Reporta lo que ves</b><div class="peq">Foto, ubicación y hora, tomadas en el lugar.</div></div></div></div>
+   <div class="tarj"><div class="fila">${ic('escudo')}<div><b>Revisamos antes de publicar</b><div class="peq">Quitamos datos ocultos de la foto y difuminamos rostros y placas.</div></div></div></div>
+   <div class="tarj"><div class="fila">${ic('acuerdo')}<div><b>Lo llevamos a las autoridades</b><div class="peq">Los reportes validados van en informes con acuse a CONAGUA, PROFEPA, SOAPAP y homólogas de Tlaxcala.</div></div></div></div>
+   <label class="campo" for="alias">¿Cómo quieres aparecer?</label>
+   <input id="alias" type="text" placeholder="Un alias, no tu nombre completo" value="${EST.alias||''}" maxlength="24">
+   <div class="peq" style="margin-top:6px">Tu correo y tu ubicación exacta nunca se publican.</div>
+   <label class="check"><input type="checkbox" id="acepto" ${EST.acepto?'checked':''}><span>Leí y acepto el <a href="#privacidad" style="color:var(--acento)">aviso de privacidad</a> y los <a href="#terminos" style="color:var(--acento)">términos de uso</a>.</span></label>
+   <div class="pie-fijo"><button class="btn pri" id="entrar">Entrar</button></div>
+  </div>`;
+};
+P.bienvenida.luego=()=>{
+  const b=$('#entrar'),a=$('#acepto'),al=$('#alias');
+  const v=()=>b.disabled=!(a.checked&&al.value.trim().length>=3);v();
+  a.onchange=v;al.oninput=v;
+  b.onclick=()=>{EST.alias=al.value.trim();EST.acepto=true;guardar();ir('inicio')};
+};
+
+P.inicio=()=>{
+  barra('Río Atoyac');tabs('inicio');
+  const pub=publicos(),mes=pub.filter(r=>new Date(r.fecha).getMonth()===11).length;
+  const recientes=pub.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,3);
+  return `<div class="pant">
+   <div class="hero"><div class="marca"><small>CIUDADANOS <span>POR EL RÍO</span></small><b>ATOYAC</b></div>
+    <div class="cifras"><div class="cifra"><b>${pub.length}</b><span>reportes publicados</span></div><div class="cifra"><b>${mes}</b><span>este mes</span></div><div class="cifra"><b>${ACUERDOS.length}</b><span>acuerdos en seguimiento</span></div></div>
+   </div>
+   <button class="btn pri grande" onclick="ir('reportar')">${ic('camara')}Reportar ahora</button>
+   <div class="grid2" style="margin-top:16px">
+    <button class="acceso" onclick="ir('mapa')">${ic('mapa')}<b>Mapa de calor</b><span>Dónde se concentran los reportes</span></button>
+    <button class="acceso" onclick="ir('mis')">${ic('lista')}<b>Mis reportes</b><span>${EST.mios.length?EST.mios.length+' enviado'+(EST.mios.length>1?'s':''):'Aún no envías ninguno'}</span></button>
+    <button class="acceso" onclick="ir('acuerdos')">${ic('acuerdo')}<b>Acuerdos</b><span>Bitácora pública de las mesas</span></button>
+    <button class="acceso" onclick="ir('noticias')">${ic('noticia')}<b>Noticias</b><span>Avances y casos de éxito</span></button>
+   </div>
+   <h3>Recientes</h3>
+   <div class="lista-rep">${recientes.map(itemRep).join('')}</div>
+  </div>`;
+};
+function itemRep(r){return `<button class="rep-it" onclick="ir('reporte/${r.id}')"><div class="mini">${fotoSVG(r.tipo)}</div><div class="flex1"><b>${tipo(r.tipo).t}</b><div class="peq">${r.muni} · ${r.rio}</div><div class="peq">${fmtF(r.fecha)}</div></div><div class="col" style="align-items:flex-end">${chipEstado(r.estado)}${r.enSitio?'':'<span class="chip gr">De galería</span>'}</div></button>`}
+
+/* ---- Reportar (4 pasos) ---- */
+let NUEVO=null;
+function nuevoRep(){NUEVO={paso:1,tipo:null,foto:null,enSitio:null,lat:19.0435,lng:-98.2168,desc:'',prudente:false}}
+P.reportar=()=>{
+  if(!EST.acepto){setTimeout(()=>ir('bienvenida'));return ''}
+  if(!NUEVO) nuevoRep();
+  barra('Nuevo reporte',(NUEVO.paso>1&&NUEVO.paso<5)?'NUEVO.paso--;pintar()':'NUEVO=null;history.back()');tabs(null);
+  const p=NUEVO.paso,pasos=`<div class="pasos">${[1,2,3,4].map(i=>`<i class="${i<=p?'h':''}"></i>`).join('')}</div><div class="peq" style="margin:-8px 0 12px">Paso ${p} de 4</div>`;
+  if(p===1) return `<div class="pant">${pasos}<h2>¿Qué observaste?</h2><p class="sub" style="margin-bottom:14px">Elige lo que mejor lo describe.</p>
+    <div class="opciones">${TIPOS.map(t=>`<button class="opc ${NUEVO.tipo===t.id?'sel':''}" onclick="NUEVO.tipo='${t.id}';NUEVO.paso=2;pintar()">${ic(t.ic)}<b>${t.t}</b><span>${t.d}</span></button>`).join('')}</div></div>`;
+  if(p===2) return `<div class="pant">${pasos}<h2>Foto del lugar</h2><p class="sub" style="margin-bottom:14px">Tómala desde la orilla, sin acercarte al agua.</p>
+    ${NUEVO.foto?`<div class="foto">${fotoSVG(NUEVO.tipo,{auto:true,persona:true})}<div class="et">${NUEVO.enSitio?`<span class="chip ok">${ic('ok')}Tomada en sitio</span>`:`<span class="chip at">${ic('alerta')}No verificada en sitio</span>`}</div></div>
+      <div class="aviso ok">${ic('escudo')}<div><b>Protegimos la foto</b><br>Se quitaron los datos ocultos (EXIF: modelo de teléfono, coordenadas exactas). Se difuminaron 1 rostro y 1 placa.</div></div>
+      ${NUEVO.enSitio?'':`<div class="aviso at">${ic('alerta')}<div>Las fotos de galería se publican con la etiqueta «No verificada en sitio» y se revisan con más cuidado.</div></div>`}
+      <button class="btn sec" onclick="NUEVO.foto=null;pintar()">Cambiar foto</button>
+      <div class="pie-fijo"><button class="btn pri" onclick="NUEVO.paso=3;pintar()">Continuar</button></div>`
+    :`<button class="btn pri grande" onclick="tomarFoto(true)">${ic('camara')}Tomar foto ahora</button>
+      <button class="btn sec" style="margin-top:12px" onclick="tomarFoto(false)">${ic('imagen')}Elegir de la galería</button>
+      <div class="aviso in">${ic('alerta')}<div>Recomendado: tomar la foto en el momento. Así queda registrada la hora y el lugar, y el reporte tiene más peso.</div></div>
+      <div class="aviso mal">${ic('alerta')}<div>No te pongas en riesgo. No entres al agua, no toques residuos y no confrontes a nadie.</div></div>`}
+    </div>`;
+  if(p===3) return `<div class="pant">${pasos}<h2>¿Dónde fue?</h2><p class="sub" style="margin-bottom:12px">Toma tu ubicación al tomar la foto. Toca el mapa si hay que moverla.</p>
+    <div class="mapa" id="mapaPick"></div>
+    <div class="tarj" style="margin-top:12px"><div class="fila">${ic('pin')}<div class="flex1"><b id="lugar">—</b><div class="peq" id="coords"></div></div></div></div>
+    <div class="aviso in">${ic('candado')}<div>Al publicar, la ubicación se muestra aproximada (unos 100 m) para proteger a quien reporta.</div></div>
+    <div class="pie-fijo"><button class="btn pri" onclick="NUEVO.paso=4;pintar()">Continuar</button></div></div>`;
+  if(p===4) return `<div class="pant">${pasos}<h2>Cuéntanos qué viste</h2>
+    <label class="campo" for="desc">Descripción</label>
+    <textarea id="desc" placeholder="Ej.: Espuma blanca junto al puente, desde las 7 de la mañana.">${NUEVO.desc}</textarea>
+    <div class="peq" style="margin-top:6px">Describe lo que se ve. No pongas nombres de personas ni acusaciones.</div>
+    <div id="avisoLeng"></div>
+    <label class="check"><input type="checkbox" id="prud" ${NUEVO.prudente?'checked':''}><span>Lo que reporto es lo que observé. Entiendo que se publica como <b>presunta</b> irregularidad y que la app no es autoridad.</span></label>
+    <div class="tarj"><div class="peq">Resumen</div><b>${tipo(NUEVO.tipo).t}</b><div class="peq">${NUEVO.muni||''} · ${NUEVO.rio||''} · ${new Date().toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</div></div>
+    <div class="pie-fijo"><button class="btn pri" id="enviar">${ic('enviar')}Enviar a revisión</button></div></div>`;
+  if(p===5){const r=EST.reportes.find(x=>x.id===NUEVO.folio);return `<div class="pant centro" style="padding-top:40px">
+    <div style="color:var(--ok)">${ic('ok').replace('class="i "','class="i" style="width:56px;height:56px"')}</div>
+    <h2 style="margin-top:12px">Recibido</h2><p class="sub">Tu folio es</p><div class="folio">${r.id}</div>
+    <div class="aviso at" style="text-align:left">${ic('reloj')}<div>Un moderador lo revisa antes de publicarlo. Te avisamos cuando cambie de estado.</div></div>
+    <button class="btn pri" onclick="NUEVO=null;ir('reporte/${r.id}')">Ver mi reporte</button>
+    <button class="btn sec" style="margin-top:12px" onclick="NUEVO=null;ir('inicio')">Ir al inicio</button></div>`}
+};
+P.reportar.luego=()=>{
+  if(!NUEVO)return;
+  if(NUEVO.paso===3) iniciarPick();
+  if(NUEVO.paso===4){
+    const d=$('#desc'),c=$('#prud'),b=$('#enviar'),av=$('#avisoLeng');
+    const malas=/\b(roba|robo|ratero|delincuente|corrupto|criminal|culpable|asesino)\w*/i;
+    const v=()=>{NUEVO.desc=d.value;NUEVO.prudente=c.checked;const m=malas.test(d.value);
+      av.innerHTML=m?`<div class="aviso at">${ic('alerta')}<div>Usa lenguaje prudente: describe lo que se ve («presunta descarga») sin acusar a personas o empresas.</div></div>`:'';
+      b.disabled=!(c.checked&&d.value.trim().length>=10&&!m)};
+    v();d.oninput=v;c.onchange=v;
+    b.onclick=()=>{
+      const id='ATY-'+String(EST.reportes.length+101).padStart(6,'0');
+      EST.reportes.push({id,tipo:NUEVO.tipo,rio:NUEVO.rio,muni:NUEVO.muni,lat:NUEVO.lat,lng:NUEVO.lng,fecha:new Date().toISOString(),enSitio:NUEVO.enSitio,estado:'revision',alias:EST.alias,desc:NUEVO.desc.trim(),apoyos:0,nuevo:true});
+      EST.mios.push(id);guardar();NUEVO.folio=id;NUEVO.paso=5;pintar();
+    };
+  }
+};
+function tomarFoto(enSitio){NUEVO.foto=true;NUEVO.enSitio=enSitio;pintar();toast(enSitio?'Foto tomada en el lugar':'Foto elegida de la galería',enSitio?'ok':'imagen')}
+function rioCercano(lat,lng){let best=null,dmin=1e9;for(const[rio,pts]of Object.entries(RIOS))for(const p of pts){const d=(p[0]-lat)**2+(p[1]-lng)**2;if(d<dmin){dmin=d;best=rio}}return best}
+function actualizarLugar(){NUEVO.rio=rioCercano(NUEVO.lat,NUEVO.lng);NUEVO.muni=muniCercano(NUEVO.rio,NUEVO.lat,NUEVO.lng);
+  const l=$('#lugar'),c=$('#coords');if(l){l.textContent=NUEVO.muni+' · subcuenca '+NUEVO.rio;c.textContent=NUEVO.lat.toFixed(4)+', '+NUEVO.lng.toFixed(4)+' · precisión ±8 m (ejemplo)'}}
+function capaBase(m){L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:18,className:'osm-suave'}).addTo(m);
+  for(const [rio,pts] of Object.entries(RIOS)) L.polyline(pts,{color:'#3B82A0',weight:3,opacity:.55,dashArray:'6 6'}).addTo(m).bindTooltip(rio+' (trazo aproximado)');}
+function sinMapa(id){const e=document.getElementById(id);if(e)e.innerHTML=`<div class="vacio">${ic('sinSenal')}<br>No se pudo cargar el mapa (se necesita internet).</div>`}
+function iniciarPick(){
+  actualizarLugar();
+  if(!hayLeaflet()){sinMapa('mapaPick');return}
+  limpiarMapa();mapaObj=L.map('mapaPick',{zoomControl:false}).setView([NUEVO.lat,NUEVO.lng],14);capaBase(mapaObj);
+  const mk=L.marker([NUEVO.lat,NUEVO.lng],{draggable:true}).addTo(mapaObj);
+  const mover=ll=>{NUEVO.lat=ll.lat;NUEVO.lng=ll.lng;mk.setLatLng(ll);actualizarLugar()};
+  mapaObj.on('click',e=>mover(e.latlng));mk.on('dragend',()=>mover(mk.getLatLng()));
+  setTimeout(()=>mapaObj&&mapaObj.invalidateSize(),50);
+}
+
+/* ---- Mapa ---- */
+P.mapa=()=>{
+  barra('Mapa de reportes');tabs('mapa');
+  const ops=['Todos','Atoyac','Zahuapan','Alseseca'];
+  return `<div class="pant-mapa"><div class="filtros">${ops.map(o=>`<button class="${EST.filtroRio===o?'act':''}" onclick="EST.filtroRio='${o}';pintar()">${o==='Todos'?'Toda la cuenca':o}</button>`).join('')}</div>
+   <div style="position:relative;flex:1;display:flex"><div class="mapa" id="mapaGen" style="flex:1"></div>
+   <div class="vista-tog"><button class="${EST.vistaMapa==='calor'?'act':''}" onclick="EST.vistaMapa='calor';pintar()">Calor</button><button class="${EST.vistaMapa==='puntos'?'act':''}" onclick="EST.vistaMapa='puntos';pintar()">Puntos</button></div>
+   <div class="leyenda">${EST.vistaMapa==='calor'?'<b>Concentración de reportes</b><div class="g"></div><div style="display:flex;justify-content:space-between"><span>Pocos</span><span>Muchos</span></div>':'<b>Toca un punto para ver el reporte</b>'}<div class="peq" style="margin-top:4px">Ubicación aproximada · ríos con trazo de ejemplo</div></div></div></div>`;
+};
+P.mapa.luego=()=>{
+  if(!hayLeaflet()){sinMapa('mapaGen');return}
+  limpiarMapa();
+  const datos=publicos().filter(r=>EST.filtroRio==='Todos'||r.rio===EST.filtroRio);
+  mapaObj=L.map('mapaGen',{zoomControl:false});capaBase(mapaObj);
+  const b=L.latLngBounds(datos.map(r=>[r.lat,r.lng]));mapaObj.fitBounds(b.isValid()?b.pad(.15):[[18.9,-98.45],[19.6,-98.08]]);
+  if(EST.vistaMapa==='calor'&&L.heatLayer){L.heatLayer(datos.map(r=>[r.lat,r.lng,.7]),{radius:28,blur:22,minOpacity:.35,gradient:{.2:'#3B7DD8',.4:'#4CB050',.6:'#F2C230',.8:'#E0702A',1:'#C0392B'}}).addTo(mapaObj)}
+  else datos.forEach(r=>L.circleMarker([r.lat,r.lng],{radius:7,color:'#fff',weight:2,fillColor:'#2F6F73',fillOpacity:.9}).addTo(mapaObj).bindPopup(`<b>${tipo(r.tipo).t}</b><br>${r.muni} · ${fmtF(r.fecha)}<br><a href="#reporte/${r.id}">Ver reporte</a>`));
+  setTimeout(()=>mapaObj&&mapaObj.invalidateSize(),50);
+};
+
+/* ---- Detalle ---- */
+P.reporte=(id)=>{
+  const r=EST.reportes.find(x=>x.id===id);barra(id,true);tabs(null);
+  if(!r) return `<div class="vacio">No encontramos ese reporte.</div>`;
+  const pasos=[['Recibido','Llegó a la plataforma'],['Revisado por moderación','Foto protegida y lenguaje revisado'],['Publicado en el mapa','Visible para todos, ubicación aproximada'],['Incluido en informe consolidado','Se agrupa con otros reportes del tramo'],['Entregado con acuse','A la instancia competente']];
+  const niv={revision:1,rechazado:1,publicado:3,informe:4,entregado:5}[r.estado];
+  return `<div class="pant">
+   <div class="foto">${fotoSVG(r.tipo,{auto:r.nuevo,persona:r.nuevo})}<div class="et">${r.enSitio?`<span class="chip ok">${ic('ok')}Tomada en sitio</span>`:`<span class="chip at">${ic('alerta')}No verificada en sitio</span>`}</div></div>
+   <div class="fila" style="margin-top:14px;justify-content:space-between"><h2>${tipo(r.tipo).t}</h2>${chipEstado(r.estado)}</div>
+   <div class="peq">${r.muni} · subcuenca ${r.rio} · ${fmtF(r.fecha)} · por ${r.alias}</div>
+   <p style="margin-top:12px">${r.desc}</p>
+   <div class="aviso in">${ic('alerta')}<div>Reporte ciudadano de una <b>presunta</b> irregularidad. No es un dictamen oficial.</div></div>
+   ${r.estado==='rechazado'?`<div class="aviso mal">${ic('cerrar')}<div><b>No se publicó.</b> Motivo: ${r.motivo||'No cumple los criterios de moderación.'}</div></div>`:''}
+   <h3>Seguimiento</h3>
+   <div class="linea-t">${pasos.map((p,i)=>`<div class="e ${i<niv?'h':i===niv?'a':''}"><b>${p[0]}</b><span class="peq">${p[1]}</span></div>`).join('')}</div>
+   ${r.estado!=='revision'&&r.estado!=='rechazado'?`<button class="btn sec" onclick="this.disabled=true;this.innerHTML='${ic('ok').replace(/'/g,'&#39;')} También lo vi';toast('Gracias, se sumó tu confirmación')">${ic('ojo')}Yo también lo he visto (${r.apoyos})</button>`:''}
+  </div>`;
+};
+
+/* ---- Mis reportes ---- */
+P.mis=()=>{barra('Mis reportes',true);tabs(null);
+  const m=EST.reportes.filter(r=>EST.mios.includes(r.id)).reverse();
+  return `<div class="pant">${m.length?`<div class="lista-rep">${m.map(itemRep).join('')}</div>`:`<div class="vacio">${ic('lista')}<p style="margin:8px 0 16px">Aún no envías reportes.</p><button class="btn pri" onclick="ir('reportar')">Hacer mi primer reporte</button></div>`}</div>`};
+
+/* ---- Datos abiertos ---- */
+P.datos=()=>{barra('Estadísticas abiertas');tabs('datos');
+  const pub=publicos();const por=(k)=>pub.reduce((a,r)=>(a[r[k]]=(a[r[k]]||0)+1,a),{});
+  const tt=por('tipo'),rr=por('rio');const maxT=Math.max(...Object.values(tt)),maxR=Math.max(...Object.values(rr));
+  const meses=['Jul','Ago','Sep','Oct','Nov','Dic'];const cm=meses.map((_,i)=>pub.filter(r=>new Date(r.fecha).getMonth()===6+i).length);const maxM=Math.max(...cm,1);
+  const enSitio=Math.round(100*pub.filter(r=>r.enSitio).length/pub.length);
+  const ent=pub.filter(r=>r.estado==='entregado').length,inf=pub.filter(r=>r.estado==='informe').length;
+  return `<div class="pant">
+   <div class="cifras" style="margin-top:0"><div class="cifra"><b>${pub.length}</b><span>publicados</span></div><div class="cifra"><b>${enSitio}%</b><span>tomados en sitio</span></div><div class="cifra"><b>${ent}</b><span>entregados con acuse</span></div></div>
+   <h3>Por mes</h3><div class="tarj"><div class="colmes">${cm.map((v,i)=>`<div><b>${v}</b><i style="height:${Math.max(4,100*v/maxM)}%"></i>${meses[i]}</div>`).join('')}</div></div>
+   <h3>Por subcuenca</h3><div class="tarj barras">${Object.entries(rr).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="barra-f"><span>${k}</span><div class="t"><i style="width:${100*v/maxR}%"></i></div><b>${v}</b></div>`).join('')}</div>
+   <h3>Por tipo</h3><div class="tarj barras">${Object.entries(tt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="barra-f"><span>${tipo(k).t}</span><div class="t"><i style="width:${100*v/maxT}%"></i></div><b>${v}</b></div>`).join('')}</div>
+   <h3>Estado</h3><div class="tarj"><div class="fila" style="flex-wrap:wrap;gap:8px">${chipEstado('publicado')} ${pub.filter(r=>r.estado==='publicado').length} ${chipEstado('informe')} ${inf} ${chipEstado('entregado')} ${ent}</div></div>
+   <button class="btn sec" onclick="toast('En la app real: descarga CSV sin datos personales','doc')">${ic('doc')}Descargar datos (CSV)</button>
+  </div>`};
+
+/* ---- Más ---- */
+P.mas=()=>{barra('Más');tabs('mas');
+  return `<div class="pant">
+   <div class="tarj fila">${ic('usuario')}<div class="flex1"><b>${EST.alias||'Sin alias'}</b><div class="peq">${EST.mios.length} reportes enviados</div></div></div>
+   <div class="menu-l">
+    <button onclick="ir('mis')">${ic('lista')}Mis reportes<span class="flecha">${ic('der')}</span></button>
+    <button onclick="ir('acuerdos')">${ic('acuerdo')}Bitácora de acuerdos<span class="flecha">${ic('der')}</span></button>
+    <button onclick="ir('noticias')">${ic('noticia')}Noticias y estudios<span class="flecha">${ic('der')}</span></button>
+    <button onclick="ir('ranking')">${ic('trofeo')}Ranking de equipos<span class="flecha">${ic('der')}</span></button>
+    <button onclick="ir('privacidad')">${ic('candado')}Aviso de privacidad<span class="flecha">${ic('der')}</span></button>
+   </div>
+   <h3>Vista de prueba</h3>
+   <p class="peq" style="margin-bottom:8px">Solo en el prototipo: cambia de rol para ver la moderación.</p>
+   <div class="rol">${[['ciudadano','Ciudadano'],['moderador','Moderador'],['coordinacion','Coordinación']].map(([k,l])=>`<button class="${EST.rol===k?'act':''}" onclick="EST.rol='${k}';guardar();pintar()">${l}</button>`).join('')}</div>
+   ${EST.rol!=='ciudadano'?`<div class="menu-l" style="margin-top:12px"><button onclick="ir('moderar')">${ic('moderar')}Revisar reportes<span class="chip at" style="margin-left:auto">${EST.reportes.filter(r=>r.estado==='revision').length}</span></button>${EST.rol==='coordinacion'?`<button onclick="ir('informe')">${ic('doc')}Armar informe consolidado<span class="flecha">${ic('der')}</span></button>`:''}</div>`:''}
+   <button class="btn sec" style="margin-top:20px" onclick="localStorage.removeItem('aty-proto');location.hash='';location.reload()">Reiniciar el prototipo</button>
+  </div>`};
+
+/* ---- Moderación ---- */
+let MOD_I=0;
+P.moderar=()=>{barra('Moderación',true);tabs(null);
+  if(EST.rol==='ciudadano') return `<div class="vacio">${ic('candado')}<p>Solo para moderadores.</p></div>`;
+  const pend=EST.reportes.filter(r=>r.estado==='revision').sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if(!pend.length) return `<div class="vacio">${ic('ok')}<p style="margin-top:8px"><b>No hay pendientes.</b><br>Todo está revisado.</p></div>`;
+  if(MOD_I>=pend.length)MOD_I=0;const r=pend[MOD_I];
+  return `<div class="pant"><div class="peq" style="margin-bottom:8px">${MOD_I+1} de ${pend.length} por revisar</div>
+   <div class="foto">${fotoSVG(r.tipo,{auto:true,persona:true})}<div class="et">${r.enSitio?`<span class="chip ok">${ic('ok')}Tomada en sitio</span>`:`<span class="chip at">${ic('alerta')}De galería</span>`}</div></div>
+   <h2 style="margin-top:12px">${tipo(r.tipo).t}</h2><div class="peq">${r.muni} · ${r.rio} · ${fmtF(r.fecha)} · ${r.alias}</div>
+   <p style="margin-top:8px">${r.desc}</p>
+   <div class="tarj revisa" style="margin-top:12px"><b style="font-size:15px">Revisión automática</b>
+    <div>${ic('ok','s')}Datos ocultos (EXIF) quitados</div>
+    <div>${ic('ok','s')}1 rostro y 1 placa difuminados</div>
+    <div>${r.enSitio?ic('ok','s')+'Hora y lugar coinciden con la captura':ic('alerta','s')+'Foto de galería: verificar que sea del lugar'}</div>
+    <div>${ic('ok','s')}Sin palabras de acusación</div></div>
+   <label class="check"><input type="checkbox" id="mc1"><span>Revisé la foto: no se ve nadie identificable ni datos personales.</span></label>
+   <label class="check"><input type="checkbox" id="mc2"><span>No parece falsa, fuera de contexto ni hecha con IA.</span></label>
+   <label class="campo" for="motivo">Motivo (si no se publica)</label>
+   <select id="motivo"><option value="">— Elegir —</option><option>Foto de otro lugar o fuera de contexto</option><option>Posible imagen generada o alterada</option><option>Señala a personas sin evidencia</option><option>Reporte repetido</option><option>Sin relación con el río</option></select>
+   <div class="grid2" style="margin-top:16px"><button class="btn peli" id="rech">${ic('cerrar')}No publicar</button><button class="btn pri" id="pub">${ic('ok')}Publicar</button></div>
+   ${pend.length>1?`<button class="btn sec" style="margin-top:12px" onclick="MOD_I++;pintar()">Saltar</button>`:''}
+  </div>`};
+P.moderar.luego=()=>{const p=$('#pub');if(!p)return;const c1=$('#mc1'),c2=$('#mc2'),m=$('#motivo'),rj=$('#rech');
+  const pend=EST.reportes.filter(r=>r.estado==='revision').sort((a,b)=>b.fecha.localeCompare(a.fecha)),r=pend[MOD_I];
+  const v=()=>{p.disabled=!(c1.checked&&c2.checked);rj.disabled=!m.value;rj.style.opacity=m.value?1:.5};v();c1.onchange=c2.onchange=m.onchange=v;
+  p.onclick=()=>{r.estado='publicado';guardar();toast('Publicado en el mapa');pintar()};
+  rj.onclick=()=>{if(!m.value)return;r.estado='rechazado';r.motivo=m.value;guardar();toast('No publicado · se avisó a quien reportó','cerrar');pintar()};
+};
+
+/* ---- Informe consolidado (coordinación) ---- */
+P.informe=()=>{barra('Informe consolidado',true);tabs(null);
+  const listos=EST.reportes.filter(r=>r.estado==='publicado');
+  const por=listos.reduce((a,r)=>(a[r.rio]=(a[r.rio]||0)+1,a),{});
+  return `<div class="pant"><p class="sub">Agrupa los reportes publicados que aún no van en un informe.</p>
+   <div class="tarj" style="margin-top:12px"><table class="tabla"><tr><th>Subcuenca</th><th>Reportes</th><th>Para</th></tr>
+   ${Object.entries(por).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td><td>${k==='Zahuapan'?'CONAGUA · dependencia de Tlaxcala':'CONAGUA · PROFEPA · SOAPAP'}</td></tr>`).join('')}</table></div>
+   <div class="aviso in">${ic('doc')}<div>El informe sale en PDF con mapa, fotos protegidas, lenguaje de presunta infracción y una hoja para el sello de acuse.</div></div>
+   <button class="btn pri" onclick="EST.reportes.forEach(r=>{if(r.estado==='publicado')r.estado='informe'});guardar();toast('Informe armado con ${listos.length} reportes','doc');history.back()">${ic('doc')}Armar informe (${listos.length})</button>
+  </div>`};
+
+/* ---- Acuerdos, noticias, ranking, privacidad ---- */
+P.acuerdos=()=>{barra('Bitácora de acuerdos',true);tabs(null);
+  const ch={cumplido:'<span class="chip ok">Cumplido</span>',avance:'<span class="chip at">En avance</span>',pendiente:'<span class="chip gr">Pendiente</span>'};
+  return `<div class="pant"><p class="sub" style="margin-bottom:12px">Acuerdos de las mesas de diálogo, con responsable y estado. Ejemplos.</p>
+   ${ACUERDOS.map(a=>`<div class="tarj"><div class="fila" style="justify-content:space-between"><span class="peq">${a.mesa} · ${new Date(a.fecha+'T12:00').toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'})}</span>${ch[a.estado]}</div><p style="margin:6px 0"><b>${a.acuerdo}</b></p><div class="peq">Responsable: ${a.resp}</div></div>`).join('')}</div>`};
+P.noticias=()=>{barra('Noticias y estudios',true);tabs(null);
+  return `<div class="pant">${NOTICIAS.map(n=>`<div class="tarj"><div class="peq">${n.f} · ejemplo</div><b style="font-size:17px">${n.t}</b><p class="sub" style="margin-top:4px">${n.d}</p></div>`).join('')}</div>`};
+P.ranking=()=>{barra('Ranking de equipos',true);tabs(null);
+  const eq=[['Comité juvenil Puebla',48],['Equipo Zahuapan 2',41],['Brigada universitaria',33],['Mapeo Alseseca',27],['Comité juvenil Tlaxcala',22]];
+  return `<div class="pant"><p class="sub">Reportes validados por equipo. Se premia la calidad: solo cuentan los publicados. Ejemplo.</p>
+   <ul class="ranking" style="margin-top:8px">${eq.map((e,i)=>`<li><span class="pos">${i+1}</span><div class="flex1"><b>${e[0]}</b></div><b style="font-variant-numeric:tabular-nums">${e[1]}</b></li>`).join('')}</ul></div>`};
+P.privacidad=()=>{barra('Aviso de privacidad',true);tabs(null);
+  return `<div class="pant"><div class="aviso at">${ic('alerta')}<div>Texto de muestra. El aviso real lo redacta y dictamina el bufete aliado (LFPDPPP).</div></div>
+   <div class="tarj"><b>Qué guardamos</b><p class="sub">Alias, correo para avisos, fotos y ubicación de cada reporte.</p></div>
+   <div class="tarj"><b>Qué se publica</b><p class="sub">Alias, foto sin datos ocultos y con rostros/placas difuminados, ubicación aproximada y descripción.</p></div>
+   <div class="tarj"><b>Qué nunca se publica</b><p class="sub">Correo, ubicación exacta, modelo de teléfono ni nada que te identifique.</p></div>
+   <div class="tarj"><b>Tus derechos</b><p class="sub">Puedes pedir ver, corregir o borrar tus datos (derechos ARCO).</p></div></div>`};
+P.terminos=()=>{barra('Términos de uso',true);tabs(null);
+  return `<div class="pant"><div class="aviso at">${ic('alerta')}<div>Texto de muestra, pendiente de revisión legal.</div></div>
+   <div class="tarj"><p class="sub">1) La app es una herramienta de exposición ciudadana y mapeo; no es autoridad ni emite dictámenes.<br>2) Reporta solo lo que observaste. Todo se publica como presunta irregularidad.<br>3) No subas fotos de personas, ni acusaciones, ni imágenes alteradas.<br>4) Las cuentas que suban reportes falsos de forma repetida se suspenden.<br>5) No te pongas en riesgo para tomar una foto.</p></div></div>`};
+
+/* ============ Router ============ */
+function pintar(){
+  const h=(location.hash||'#').slice(1);let [ruta,arg]=h.split('/');
+  if(!ruta) ruta=EST.acepto?'inicio':'bienvenida';
+  if(ruta!=='reportar'&&NUEVO&&NUEVO.paso===5) NUEVO=null;
+  const f=P[ruta]||P.inicio;
+  if(ruta!=='mapa'&&!(ruta==='reportar'&&NUEVO&&NUEVO.paso===3)) limpiarMapa();
+  const main=$('#main');main.innerHTML=f(arg);
+  main.style.overflowY=ruta==='mapa'?'hidden':'auto';
+  if(f.luego) f.luego(arg);
+}
+window.addEventListener('hashchange',()=>{ $('#main').scrollTop=0;pintar() });
+cargar();pintar();
+</script>
+</body>
+</html>

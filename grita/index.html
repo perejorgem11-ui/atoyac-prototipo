@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1E4370">
+<meta name="theme-color" content="#1F5F8B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Grita Atoyac">
 <link rel="manifest" href="app-prof.webmanifest">
@@ -32,7 +32,7 @@
   --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px;
   --papel:#F5F2EA; --papel2:#ECE7DB; --blanco:#FFFFFF;
   --tinta:#15212B; --tinta2:#4A5560; --linea:#D9D3C4;
-  --rio:#1E4370; --rio-claro:#DCE9F2;
+  --rio:#1F5F8B; --rio-claro:#DCE9F2;
   --senal:#C2410C; --senal-claro:#FBE4D8;
   --ok:#2E7D4F; --ok-claro:#DDEFE3;
   --ambar:#9A6700; --ambar-claro:#FBF0D3;
@@ -40,7 +40,7 @@
   --c:'Atkinson Hyperlegible',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{background:#1E4370}
+html{background:#1F5F8B}
 html,body{height:100%}
 body{background:#E2DCCD;font-family:var(--c);color:var(--tinta);font-size:16px;line-height:1.45}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -348,10 +348,10 @@ function tramos(){
     alerta=`<button class="aviso s" style="text-align:left" data-go="#tramo/${mayor[0]}">${ic('alert')}<span><b>${nuevos.length} caso${nuevos.length>1?'s':''} nuevo${nuevos.length>1?'s':''}</b> esta semana. El tramo con más: ${tramo(mayor[0]).n}.</span></button>`}
   const H=porT.length*76,ys=porT.map((p,i)=>38+i*76);
   const path=`M32 0 `+ys.map((y,i)=>`C${i%2?10:54} ${y-30} ${i%2?10:54} ${y-8} 32 ${y}`).join(' ')+` L32 ${H}`;
-  const dots=porT.map((p,i)=>{const r=p.regs?6+10*p.regs/max:5,col=p.regs?(p.regs/max>.45?'#C2410C':'#E9A27E'):'#BFD6E6';return `<circle cx="32" cy="${ys[i]}" r="${r}" fill="${col}" ${p.regs?'':'stroke="#1E4370"'}/>`}).join('');
+  const dots=porT.map((p,i)=>{const r=p.regs?6+10*p.regs/max:5,col=p.regs?(p.regs/max>.45?'#C2410C':'#E9A27E'):'#BFD6E6';return `<circle cx="32" cy="${ys[i]}" r="${r}" fill="${col}" ${p.regs?'':'stroke="#1F5F8B"'}/>`}).join('');
   return `${alerta}
   <div class="rio-l">
-    <svg viewBox="0 0 64 ${H}" style="width:64px;height:${H}px" aria-hidden="true"><path d="${path}" stroke="#BFD6E6" stroke-width="14" fill="none" stroke-linecap="round"/><path d="${path}" stroke="#1E4370" stroke-width="3" fill="none"/>${dots}</svg>
+    <svg viewBox="0 0 64 ${H}" style="width:64px;height:${H}px" aria-hidden="true"><path d="${path}" stroke="#BFD6E6" stroke-width="14" fill="none" stroke-linecap="round"/><path d="${path}" stroke="#1F5F8B" stroke-width="3" fill="none"/>${dots}</svg>
     <div>${porT.map(p=>`<button class="tramo" style="height:76px" data-go="#tramo/${p.t.id}"><span><b>${p.t.n}</b><br><span class="peq mut">${p.regs?`${p.regs} registros · ${p.cs.length} caso${p.cs.length>1?'s':''} abierto${p.cs.length>1?'s':''}`:'Sin casos abiertos'}</span></span>${ic('chev','mut')}</button>`).join('')}</div>
   </div>
   <p class="peq mut">El río corre de arriba abajo. Tramos y ubicaciones aproximados, de ejemplo: los define la asociación.</p>`;
@@ -372,7 +372,7 @@ function datos(){
   const abiertos=vis.filter(c=>c.estado!=='entregado').length,entregados=vis.filter(c=>c.estado==='entregado').length;
   const pt=TRAMOS.map(t=>({t,n:vis.filter(c=>c.tramo===t.id).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n),mx=Math.max(1,...pt.map(x=>x.n));
   const tipos=Object.keys(TIPOS).map(k=>({k,n:vis.filter(c=>c.tipo===k).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n),tot=vis.length||1;
-  const tonos=['#1E4370','#5B8DB3','#9EC2DB','#CBDDEA','#E5EEF5'];
+  const tonos=['#1F5F8B','#5B8DB3','#9EC2DB','#CBDDEA','#E5EEF5'];
   return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
    <div class="box" style="padding:12px"><div class="tt" style="font-size:28px">${regsMes}</div><div class="peq mut">registros este mes</div></div>
    <div class="box" style="padding:12px"><div class="tt" style="font-size:28px;color:var(--rio)">${abiertos}</div><div class="peq mut">casos abiertos</div></div>
@@ -436,7 +436,7 @@ function iniciaMapa(tid){
     BARRANCAS_TRAZOS.forEach(([n,pts])=>L.polyline(pts,{color:'#2C7FB8',weight:3,opacity:.85}).bindPopup(`<b>${esc(n)}</b><br><span style="font-size:12px">Barrancas de Puebla (KMZ de la asociación)</span>`).addTo(mapaObj));
     BARRANCAS_INEGI.forEach(([n,la,lo])=>L.circleMarker([la,lo],{radius:3,color:'#2C7FB8',weight:1,fillColor:'#fff',fillOpacity:1}).bindPopup(`<b>${esc(n)}</b><br><span style="font-size:12px">Barranca · INEGI</span>`).addTo(mapaObj));
   }
-  if(CAPAS.denuncias)cs.forEach(c=>{const m=L.circleMarker([c.lat,c.lng],{radius:5+Math.min(10,c.testigos),color:'#fff',weight:2,fillColor:c.estado==='entregado'?'#1E4370':'#C2410C',fillOpacity:.95}).addTo(mapaObj);m.on('click',e=>{L.DomEvent.stopPropagation(e);fichaMapa(c)})});
+  if(CAPAS.denuncias)cs.forEach(c=>{const m=L.circleMarker([c.lat,c.lng],{radius:5+Math.min(10,c.testigos),color:'#fff',weight:2,fillColor:c.estado==='entregado'?'#1F5F8B':'#C2410C',fillOpacity:.95}).addTo(mapaObj);m.on('click',e=>{L.DomEvent.stopPropagation(e);fichaMapa(c)})});
   if(CAPAS.plantas)INV.forEach(p=>{const r=Math.max(6,Math.min(16,4+Math.sqrt(p.q||0)/2));L.circleMarker(p.c,{radius:r,color:'#fff',weight:2,fillColor:'#2E7D4F',fillOpacity:.85}).bindPopup(`<b>PTAR ${esc(p.n)}</b><br><span style="font-size:12px">${esc(p.loc)}, ${esc(p.mun)}, ${p.e}<br>${esc(p.proc)}<br>Capacidad ${p.cap} l/s · trata ${p.q} l/s<br>Descarga a: ${p.rec==='Sin información'?'sin información':esc(p.rec)}<br>Opera: ${esc(p.resp)}<br><i>Ubicación aproximada (${p.niv==='municipio'?'cabecera municipal':'localidad'})</i></span>`).addTo(mapaObj)});
   if(CAPAS.plantas)PLANTAS.filter(p=>p.c).forEach(p=>{const m=L.marker(p.c,{icon:L.divIcon({className:'',html:`<span style="display:flex;width:30px;height:30px;border-radius:8px;background:#2E7D4F;color:#fff;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)">${ic('factory','p')}</span>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(mapaObj);m.on('click',()=>fichaPlanta())});
   if(tid){const t=tramo(tid);t.c&&mapaObj.setView(t.c,12)}
@@ -444,7 +444,7 @@ function iniciaMapa(tid){
 }
 function leyenda(){document.getElementById('ficha').innerHTML=`<div class="box peq" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 12px;margin:0 64px 0 64px">
   ${CAPAS.cuadricula?`<span style="display:flex;gap:2px">${['#FBE4D8','#F2B48F','#E07A45','#C2410C','#7A2906'].map(c=>`<i style="width:12px;height:12px;background:${c}"></i>`).join('')}</span>Más denuncias`:''}
-  ${CAPAS.denuncias?`<span style="width:12px;height:12px;border-radius:50%;background:#C2410C"></span>Abierta<span style="width:12px;height:12px;border-radius:50%;background:#1E4370"></span>Entregada`:''}
+  ${CAPAS.denuncias?`<span style="width:12px;height:12px;border-radius:50%;background:#C2410C"></span>Abierta<span style="width:12px;height:12px;border-radius:50%;background:#1F5F8B"></span>Entregada`:''}
   ${CAPAS.plantas?`<button style="display:flex;gap:8px;align-items:center;min-height:32px;color:var(--ok);font-weight:700" data-act="verPlantas"><span style="width:12px;height:12px;border-radius:4px;background:#2E7D4F"></span>Obras</button><span style="width:12px;height:12px;border-radius:50%;background:#2E7D4F"></span>PTAR en operación`:''}
   ${CAPAS.barrancas?`<span style="width:16px;height:3px;background:#2C7FB8"></span>Barrancas`:''}</div>`}
 function fichaCelda(k,n,cs){const en=cs.filter(c=>celdaDe(c.lat,c.lng)===k),tipos={};en.forEach(c=>tipos[c.tipo]=(tipos[c.tipo]||0)+c.testigos);const top=Object.entries(tipos).sort((a,b)=>b[1]-a[1])[0];

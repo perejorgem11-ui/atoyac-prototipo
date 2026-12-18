@@ -190,6 +190,14 @@ factory:'<path d="M2 20V9l6 4V9l6 4V4h8v16z"/>',
 link:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
 msg:'<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/>',
 star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>'};
+// Logo «Ondas de voz»: símbolo de Ciudadanos por el Río Atoyac + ondas naranjas + nombre
+const ONDAS=(col,w)=>`<svg viewBox="0 0 34 70" width="${Math.round(w*.42)}" height="${Math.round(w*.86)}" aria-hidden="true" style="flex:none;margin-left:-${Math.round(w*.04)}px"><g fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"><path d="M6 25q6 10 0 20"/><path d="M15 16q11 19 0 38"/><path d="M24 7q16 28 0 56"/></g></svg>`;
+function logoGrita(fondo='blanco',tam=80,conTexto=true,sub=''){
+  const az=fondo==='azul';
+  const sim=az?`<span style="flex:none;width:${tam}px;height:${tam}px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><img src="marca/cra-simbolo-tr.png" alt="" width="${Math.round(tam*.76)}" height="${Math.round(tam*.76)}"></span>`:`<img src="marca/cra-simbolo-tr.png" alt="" width="${tam}" height="${tam}" style="flex:none">`;
+  const txt=conTexto?`<span class="tt" style="display:block;font-weight:800;letter-spacing:-.02em;line-height:.95;font-size:${Math.round(tam*.4)}px;color:${az?'#fff':'var(--tinta)'}">Grita por<br>el Atoyac${sub?`<span style="display:block;font:700 ${Math.max(10,Math.round(tam*.13))}px/1.2 'Atkinson Hyperlegible',sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-top:6px;opacity:.85">${sub}</span>`:''}</span>`:'';
+  return `<span role="img" aria-label="Grita por el Atoyac, de Ciudadanos por el Río Atoyac" style="display:inline-flex;align-items:center;gap:${Math.round(tam*.14)}px"><span style="display:inline-flex;align-items:center">${sim}${ONDAS(az?'#FFB48A':'#C2410C',tam)}</span>${txt}</span>`;
+}
 const ic=(n,c='')=>`<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
 function pintaIconos(r=document){r.querySelectorAll('svg[data-i]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.innerHTML=I[s.dataset.i]||''})}
 pintaIconos();
@@ -300,7 +308,7 @@ document.addEventListener('click',e=>{
 /* ================= 1 bienvenida ================= */
 function bienvenida(){
   return `<div class="cu" style="background:var(--rio);color:#fff;justify-content:space-between;min-height:100%;padding:32px 24px">
-  <div><div class="conjunto" role="img" aria-label="Grita por el Atoyac, de Ciudadanos por el Río Atoyac" style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 100 100" width="46" height="46" aria-hidden="true" style="flex:none"><path d="M58 10a8 8 0 1 1-2 15c-4 6-2 14 6 20 10 8 8 24-6 30H34c14-4 20-14 14-24-6-8-8-22 4-36z" fill="#fff"/><path d="M64 14l18 4-18 2z" fill="#FFB48A"/><circle cx="60" cy="16.5" r="1.7" fill="#1F5F8B"/><path d="M46 74v14M54 74v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M14 88c8-6 14 6 22 0s14 6 22 0 14 6 22 0" stroke="#FFB48A" stroke-width="5" fill="none" stroke-linecap="round"/></svg><div class="tt" style="line-height:.92;letter-spacing:-.02em"><span style="display:block;font-size:28px;color:#FFB48A">Grita</span><span style="display:block;font-size:13px;font-weight:500">por el <b>Atoyac</b></span></div><span style="width:1.5px;align-self:stretch;background:rgba(255,255,255,.4);margin:2px 2px"></span><img src="marca/cra-simbolo.png" alt="" width="30" height="30" class="cra-bl"><img src="marca/cra-nombre-negro.jpg" alt="" height="34" class="cra-nb"></div>
+  <div><div>${logoGrita('azul',64,true,'Ciudadanos por el Río Atoyac')}</div>
   <h1 class="tt" style="font-size:48px;line-height:.95;margin-top:16px">Mira el río.<br>Cuéntalo.<br><span style="color:#FFB48A">Que se sepa.</span></h1></div>
   <svg viewBox="0 0 268 90" style="width:100%" aria-hidden="true"><path d="M0 60 C40 20 80 80 134 50 S220 20 268 45" stroke="#7FB2D6" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M0 60 C40 20 80 80 134 50 S220 20 268 45" stroke="#fff" stroke-width="2" stroke-dasharray="2 8" fill="none" stroke-linecap="round"/><circle cx="96" cy="58" r="7" fill="#C2410C" stroke="#fff" stroke-width="2"/><circle cx="190" cy="34" r="7" fill="#C2410C" stroke="#fff" stroke-width="2"/></svg>
   <div style="display:flex;flex-direction:column;gap:14px">
@@ -317,7 +325,7 @@ function bienvenida(){
 let primeraCarga=true;
 function rio(tab='tramos'){
   const hoy=new Date();
-  const cab=`<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="peq mut">${hoy.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</div><h1 class="h1">El río hoy</h1></div><button class="chip r" style="min-height:44px;padding:0 14px" data-go="#mapa">${ic('map','p')}Mapa</button></div>
+  const cab=`<div style="margin-bottom:4px">${logoGrita('blanco',40)}</div><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="peq mut">${hoy.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</div><h1 class="h1">El río hoy</h1></div><button class="chip r" style="min-height:44px;padding:0 14px" data-go="#mapa">${ic('map','p')}Mapa</button></div>
   <div class="seg" role="tablist">${['tramos','casos','datos'].map(t=>`<button role="tab" aria-selected="${t===tab}" class="${t===tab?'on':''}" data-go="#rio/${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`;
   if(primeraCarga){primeraCarga=false;setTimeout(render,450);return `<div class="cu">${cab}<div class="esq" style="height:56px"></div><div class="esq" style="height:360px"></div></div>`}
   const cuerpo=tab==='casos'?listaCasos():tab==='datos'?datos():tramos();
@@ -621,7 +629,7 @@ function yo(){
    <button class="fila" data-act="legal" data-v="terminos"><span style="flex:1">Términos de uso</span>${ic('chev')}</button>
    <button class="fila" data-act="legal" data-v="profepa"><span style="flex:1">Cómo presentar una denuncia formal</span>${ic('chev')}</button>
    ${S.alias?`<button class="fila" data-act="eliminar" style="color:#8A2E08"><span style="flex:1">Eliminar mi cuenta</span>${ic('chev')}</button>`:''}</div>
-  <div class="cra-tarjeta"><span class="peq mut">Grita por el Atoyac es una plataforma de</span><img src="marca/cra-nombre-color.jpg" alt="Ciudadanos por el Río Atoyac" style="width:220px;max-width:100%;height:auto"><span class="peq mut">Asociación ciudadana de Puebla y Tlaxcala por el saneamiento del río.</span><a class="btn sec mini" href="${WEB}" target="_blank" rel="noopener">${ic('link')}ciudadanosporelatoyac.org</a><a class="btn sec mini" href="tel:${LINEA.tel}">${ic('phone')}${LINEA.ver}</a></div>
+  <div class="cra-tarjeta">${logoGrita('blanco',56)}<span class="peq mut" style="margin-top:4px">es una plataforma de</span><img src="marca/cra-nombre-color.jpg" alt="Ciudadanos por el Río Atoyac" style="width:220px;max-width:100%;height:auto"><span class="peq mut">Asociación ciudadana de Puebla y Tlaxcala por el saneamiento del río.</span><a class="btn sec mini" href="${WEB}" target="_blank" rel="noopener">${ic('link')}ciudadanosporelatoyac.org</a><a class="btn sec mini" href="tel:${LINEA.tel}">${ic('phone')}${LINEA.ver}</a></div>
   <div class="box" style="background:var(--papel2)">
    <div class="peq" style="font-weight:700;letter-spacing:.06em;color:var(--tinta2)">VISTA DE PRUEBA</div>
    <label class="check" style="margin-top:8px"><input type="checkbox" data-act="rol" ${S.rol==='equipo'?'checked':''}><span>Ver como equipo de la asociación</span></label>
@@ -749,7 +757,7 @@ function informe(tid){
   const cs=visibles().filter(c=>c.tramo===tid),t=tramo(tid);
   return `<div class="cu" style="background:#fff">
   <div class="noimp" style="display:flex;gap:8px">${cabeza('Expediente','#expediente')}</div>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--linea);padding-bottom:12px"><img src="marca/cra-nombre-color.jpg" alt="Ciudadanos por el Río Atoyac" style="height:44px;width:auto"><span class="peq mut" style="text-align:right">vía <b style="color:var(--senal)">Grita por el Atoyac</b></span></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--linea);padding-bottom:12px"><img src="marca/cra-nombre-color.jpg" alt="Ciudadanos por el Río Atoyac" style="height:44px;width:auto"><span style="display:flex;align-items:center;gap:8px"><span class="peq mut">vía</span>${logoGrita('blanco',34)}</span></div>
   <div><div class="peq" style="font-weight:700;letter-spacing:.08em;color:var(--senal)">EXPEDIENTE CIUDADANO</div>
   <h1 class="h1" style="margin-top:6px">${t.n}</h1><p class="mut">Generado el ${new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})} · ${cs.length} casos · ${cs.reduce((a,c)=>a+c.testigos,0)} registros</p></div>
   <p class="peq">Este documento reúne registros ciudadanos revisados por el equipo de la asociación. Describe presuntas irregularidades observadas; no determina responsabilidades. Se solicita a la autoridad su verificación.</p>

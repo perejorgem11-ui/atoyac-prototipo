@@ -827,6 +827,8 @@ document.getElementById('acuse').addEventListener('change',e=>{if(!e.target.file
 function cambiaPend(f,estado,motivo){const p=S.pend.find(x=>x.folio===f);p.estado=estado;const m=S.regs.find(r=>r.folio===f);if(m){m.estado=estado;m.motivo=motivo}blurDraft=[];guarda()}
 function vaciaCola(){if(!S.cola.length)return;S.cola.forEach(f=>{const r=S.regs.find(x=>x.folio===f);if(r){r.estado='revision';S.pend.push({...r,alias:S.alias,mio:true})}});const n=S.cola.length;S.cola=[];guarda();toast(`Volvió la señal: se ${n>1?'enviaron':'envió'} ${n} registro${n>1?'s':''}.`)}
 window.addEventListener('online',()=>{if(!S.sinSenal){vaciaCola();render()}});
+// Al abrir la app siempre se muestra la bienvenida (salvo enlaces directos a un caso)
+if(!location.hash.startsWith('#caso/')&&location.hash!=='#bienvenida')history.replaceState(null,'',location.pathname+location.search+'#bienvenida');
 render();
 </script>
 </body>

@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F5F8B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grita Atoyac">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<title>Grita por el Atoyac · Prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --papel:#F5F2EA; --papel2:#ECE7DB; --blanco:#FFFFFF;
+  --tinta:#15212B; --tinta2:#4A5560; --linea:#D9D3C4;
+  --rio:#1F5F8B; --rio-claro:#DCE9F2;
+  --senal:#C2410C; --senal-claro:#FBE4D8;
+  --ok:#2E7D4F; --ok-claro:#DDEFE3;
+  --ambar:#9A6700; --ambar-claro:#FBF0D3;
+  --t:'Bricolage Grotesque',system-ui,sans-serif;
+  --c:'Atkinson Hyperlegible',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#E2DCCD;font-family:var(--c);color:var(--tinta);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+#marco{position:relative;max-width:430px;height:100%;margin:0 auto;background:var(--papel);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:600px){#marco{height:calc(100% - 32px);margin-top:16px;border-radius:28px;box-shadow:0 12px 40px rgba(21,33,43,.18)}}
+#app{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;isolation:isolate}
+.cu{padding:16px 16px 88px;display:flex;flex-direction:column;gap:16px;flex:1}
+.h1{font-family:var(--t);font-weight:800;font-size:28px;line-height:1.1;letter-spacing:-.015em}
+.h2{font-family:var(--t);font-weight:600;font-size:18px;line-height:1.25}
+.tt{font-family:var(--t);font-weight:800;letter-spacing:-.01em}
+.mut{color:var(--tinta2)}
+.peq{font-size:13px}
+.ico{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico.p{width:16px;height:16px}.ico.g{width:24px;height:24px}.ico.xg{width:32px;height:32px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:14px;font-weight:700;font-size:15px;width:100%}
+.btn.pri{background:var(--senal);color:#fff}
+.btn.sec{background:var(--blanco);color:var(--tinta);border:1.5px solid var(--linea)}
+.btn.rio{background:var(--rio);color:#fff}
+.btn.mini{min-height:44px;font-size:14px;width:auto}
+.btn[disabled]{background:var(--papel2);color:#5E666D;border:1.5px solid var(--linea)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chip.s{background:var(--senal-claro);color:#8A2E08}.chip.r{background:var(--rio-claro);color:#123B57}
+.chip.o{background:var(--ok-claro);color:#1F5C39}.chip.a{background:var(--ambar-claro);color:#6B4700}
+.chip.g{background:var(--papel2);color:var(--tinta2)}
+.box{background:var(--blanco);border-radius:16px;border:1px solid var(--linea);padding:16px}
+.seg{display:flex;background:var(--papel2);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:40px;border-radius:9px;font-weight:700;font-size:14px;color:var(--tinta2)}
+.seg button.on{background:var(--blanco);color:var(--tinta);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.top{display:flex;align-items:center;gap:8px;min-height:44px}
+.top .back{width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.dock{flex:none;height:72px;background:var(--blanco);border-top:1px solid var(--linea);display:flex;align-items:center;justify-content:space-around;padding:0 4px env(safe-area-inset-bottom)}
+#linea{position:absolute;right:16px;bottom:88px;width:52px;height:52px;border-radius:50%;background:var(--tinta);color:#fff;display:none;align-items:center;justify-content:center;z-index:1000;box-shadow:0 4px 12px rgba(21,33,43,.3)}
+.dock .it{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--tinta2);width:68px;min-height:48px;justify-content:center}
+.dock .it.on{color:var(--rio)}
+.dock .reg{width:64px;height:64px;margin-top:-32px;border-radius:50%;background:var(--senal);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(194,65,12,.35);border:4px solid var(--papel)}
+.foto{border-radius:14px;position:relative;overflow:hidden;background:var(--papel2)}
+.foto img{display:block;width:100%;height:100%;object-fit:cover}
+.sello{position:absolute;left:8px;bottom:8px;background:rgba(14,20,24,.78);color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;line-height:1.35}
+.fila{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linea);width:100%;text-align:left}
+.lista>.fila:last-child{border-bottom:0}
+.circ{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-weight:700}
+.tl{position:relative;padding-left:26px;display:flex;flex-direction:column;gap:12px}
+.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--linea)}
+.tl>div{position:relative}
+.tl>div:before{content:"";position:absolute;left:-24px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--blanco);border:2px solid var(--linea)}
+.tl>div.ok:before{background:var(--rio);border-color:var(--rio)}
+.tl>div.ya:before{background:var(--senal);border-color:var(--senal)}
+.tl>div.no:before{background:#8A2E08;border-color:#8A2E08}
+.barra{height:10px;border-radius:5px;background:var(--papel2);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--rio)}
+.tipo{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:14px;background:var(--blanco);border:1.5px solid var(--linea);font-weight:700;text-align:left;min-height:76px}
+.tipo.on{border:2px solid var(--senal);background:var(--senal-claro)}
+.tipo.on .ico{color:var(--senal)}
+label.campo{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+input[type=text],textarea,select{width:100%;border:1.5px solid var(--linea);border-radius:12px;background:#fff;padding:12px;min-height:48px;font-size:16px}
+textarea{min-height:88px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #7FB2D6;outline-offset:1px}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:14px;min-height:44px}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--rio)}
+.aviso{border-radius:14px;padding:12px;display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.aviso.a{background:var(--ambar-claro);color:#5C3F00}.aviso.r{background:var(--rio-claro);color:#123B57}.aviso.s{background:var(--senal-claro);color:#7A2906}
+.vacio{text-align:center;padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.vacio .circ{width:64px;height:64px;background:var(--rio-claro);color:var(--rio)}
+.esq{background:linear-gradient(90deg,var(--papel2) 25%,#F2EEE4 50%,var(--papel2) 75%);background-size:200% 100%;border-radius:14px}
+@media(prefers-reduced-motion:no-preference){.esq{animation:brillo 1.2s infinite}.pulso{animation:pul 2s infinite}}
+@keyframes brillo{to{background-position:-200% 0}}
+@keyframes pul{50%{opacity:.4}}
+#toast{position:absolute;left:16px;right:16px;bottom:88px;background:var(--tinta);color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;opacity:0;transform:translateY(8px);pointer-events:none;z-index:1200}
+#toast.ver{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){#toast{transition:.25s}}
+#velo{position:absolute;inset:0;background:rgba(14,20,24,.45);z-index:1100;display:none;align-items:flex-end}
+#velo.ver{display:flex}
+#hoja{background:var(--papel);width:100%;border-radius:24px 24px 0 0;padding:8px 16px 24px;max-height:88%;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+#hoja:before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--linea);margin:4px auto 4px}
+/* río */
+.rio-l{display:grid;grid-template-columns:64px 1fr;gap:0 8px}
+.tramo{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:64px;text-align:left;border-bottom:1px solid var(--linea);padding:8px 0;width:100%}
+/* cámara */
+.cam{flex:1;position:relative;background:#0E1418;color:#fff;display:flex;flex-direction:column}
+.cam video,.cam .prev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .ctrl{position:absolute;left:0;right:0;bottom:0;height:132px;display:flex;align-items:center;justify-content:space-around;padding:0 24px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.cam .disp{width:80px;height:80px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center}
+.cam .disp i{width:62px;height:62px;border-radius:50%;background:var(--senal)}
+.cam .lado{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;width:64px;min-height:56px;justify-content:center;color:#fff}
+.cam .sel{position:absolute;left:12px;right:12px;bottom:140px;background:rgba(14,20,24,.75);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
+.cam .arr{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center}
+.cam .x{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#fff}
+#mapa{flex:1;min-height:300px;background:#E7E3D6}
+.leaflet-container{font-family:var(--c)}
+.teselas{filter:saturate(.35) sepia(.12) brightness(1.03)}
+.blur{position:absolute;border:2px dashed #fff;border-radius:8px;background:repeating-linear-gradient(45deg,rgba(154,146,127,.95) 0 5px,rgba(127,120,104,.95) 5px 10px)}
+@media print{body{background:#fff}#marco{max-width:none;box-shadow:none;border-radius:0;height:auto}.dock,.noimp{display:none!important}#app{overflow:visible}}
+</style>
+</head>
+<body>
+<div id="marco">
+  <div id="app" aria-live="polite"></div>
+  <nav class="dock" id="dock" style="display:none">
+    <button class="it" data-go="#rio" id="d-rio"><svg class="ico g" data-i="waves"></svg>Río</button>
+    <button class="it" data-go="#noticias" id="d-noticias"><svg class="ico g" data-i="news"></svg>Noticias</button>
+    <button class="reg" data-act="registrar" aria-label="Registrar lo que ves"><svg class="ico xg" data-i="camera"></svg></button>
+    <button class="it" data-go="#comunidad" id="d-comunidad"><svg class="ico g" data-i="users"></svg>Comunidad</button>
+    <button class="it" data-go="#yo" id="d-yo"><svg class="ico g" data-i="user"></svg>Yo</button>
+  </nav>
+  <button id="linea" data-act="linea" aria-label="Línea directa de denuncia ciudadana"><svg class="ico g" data-i="phone"></svg></button>
+  <div id="toast" role="status"></div>
+  <div id="velo"><div id="hoja" role="dialog" aria-modal="true"></div></div>
+</div>
+<input type="file" id="archivo" accept="image/*" capture="environment" hidden>
+<input type="file" id="galeria" accept="image/*" hidden>
+<input type="file" id="acuse" accept="image/*,application/pdf" hidden>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script>
+/* ================= íconos ================= */
+const I={camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',check:'<path d="M20 6 9 17l-5-5"/>',
+eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+chev:'<path d="m9 18 6-6-6-6"/>',back:'<path d="m15 18-6-6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+wifioff:'<path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.3-1.6M12 20h.01"/>',
+flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1 0-5.5 3-7 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',drop:'<path d="M12 2.7 6.3 8.4a8 8 0 1 0 11.4 0z"/>',
+alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+waves:'<path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+map:'<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15M15 6v15"/>',
+download:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',send:'<path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/>',
+calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+flag:'<path d="M4 22V4M4 4h12l-2 4 2 4H4"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+upload:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+news:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9h4"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',
+grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+factory:'<path d="M2 20V9l6 4V9l6 4V4h8v16z"/>',
+link:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+msg:'<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/>',
+star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>'};
+const ic=(n,c='')=>`<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+function pintaIconos(r=document){r.querySelectorAll('svg[data-i]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.innerHTML=I[s.dataset.i]||''})}
+pintaIconos();
+
+/* ================= datos de ejemplo ================= */
+const TRAMOS=[
+ {id:'tex',n:'San Martín Texmelucan',c:[19.284,-98.433]},
+ {id:'tep',n:'Tepetitla · llega el Zahuapan',c:[19.268,-98.372]},
+ {id:'hue',n:'Huejotzingo',c:[19.205,-98.356]},
+ {id:'cho',n:'Cholula – Puebla',c:[19.070,-98.268]},
+ {id:'pue',n:'Puebla sur · llega el Alseseca',c:[18.975,-98.172]},
+ {id:'val',n:'Presa de Valsequillo',c:[18.930,-98.130]}];
+const RIO=[[19.255,-98.52],[19.284,-98.433],[19.268,-98.372],[19.205,-98.356],[19.15,-98.31],[19.07,-98.268],[19.02,-98.23],[18.975,-98.172],[18.93,-98.13]];
+const TIPOS={descarga:{n:'Descarga al agua',i:'drop'},basura:{n:'Basura',i:'trash'},quema:{n:'Quema',i:'flame'},espuma:{n:'Espuma u olor',i:'eye'},otra:{n:'Otra',i:'plus'}};
+const TITULOS={descarga:['Presunta descarga con espuma junto al puente','Presunta descarga de agua oscura','Presunta descarga desde un tubo en la orilla'],basura:['Basura acumulada en la orilla','Cascajo y basura junto al cauce'],quema:['Quema de residuos junto al cauce'],espuma:['Espuma y olor fuerte en el agua','Agua con olor a químico'],otra:['Otra situación en el río']};
+const ALIAS=['RioVivo_88','Garza_Xoxtla','Anónimo_217','Ajolote_42','Colectivo Tepetitla','Vecinos de Xonaca'];
+const AUTORIDADES=['CONAGUA','PROFEPA','Medio Ambiente Puebla','Medio Ambiente Tlaxcala'];
+const BRIGADAS=['CBTis 16 · Huejotzingo','Vecinos de Xonaca','Colectivo Tepetitla','Prepa BUAP Cholula'];
+const MALAS=/\b(culpable|criminal|delito|delincuente|ilegal|corrupt[oa]s?|ratero|asesin[oa]s?|robo|roban)\b/i;
+const EMPRESA=/\b(empresa|f[aá]brica|planta|textil|industria|s\.?a\.?( de c\.?v\.?)?|lavander[ií]a|granja)\b/i;
+const DIA=864e5;
+function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function fotoEj(seed,tipo){
+  const r=rnd(seed*7+3),pal=[['#7A7457','#3C4B52'],['#5C6B5A','#4F5E66'],['#8C8577','#4F5E66'],['#6E7A63','#384650']][Math.floor(r()*4)];
+  const y=180+r()*60,c=tipo==='descarga'?'#C9C0A0':tipo==='espuma'?'#EDE8D8':'#7FA3B8';
+  let extra='';
+  if(tipo==='descarga')extra=`<rect x="${40+r()*60}" y="${y-70}" width="90" height="40" fill="#8C8577"/><rect x="${120+r()*30}" y="${y-48}" width="14" height="14" fill="#6E675B"/><path d="M135 ${y-34} C160 ${y-10} 170 ${y+20} 190 ${y+60}" stroke="${c}" stroke-width="10" fill="none" opacity=".85"/>`;
+  if(tipo==='basura')for(let i=0;i<9;i++)extra+=`<rect x="${30+r()*240}" y="${y-20+r()*30}" width="${8+r()*14}" height="${6+r()*10}" rx="2" fill="${['#C9B79A','#9DB0BE','#D9D3C4','#8A7F6A'][i%4]}"/>`;
+  if(tipo==='quema')extra=`<ellipse cx="${120+r()*80}" cy="${y-40}" rx="60" ry="40" fill="#BDB8AE" opacity=".7"/><path d="M${150} ${y} q10 -30 20 -10 q8 -30 18 0 z" fill="#E0863F"/>`;
+  if(tipo==='espuma')for(let i=0;i<12;i++)extra+=`<circle cx="${20+r()*260}" cy="${y+10+r()*60}" r="${6+r()*12}" fill="#F1EDE2" opacity=".9"/>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs><rect width="300" height="300" fill="url(#g)"/><path d="M0 ${y} C80 ${y-20} 200 ${y+30} 300 ${y}" stroke="none" fill="none"/><rect y="${y}" width="300" height="${300-y}" fill="#3C4B52" opacity=".55"/>${extra}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+
+function semilla(){
+  const r=rnd(418),hoy=Date.now(),casos=[];let n=300;
+  const por={tex:4,tep:2,hue:5,cho:4,pue:1,val:0},tipos=['descarga','descarga','descarga','basura','basura','espuma','quema'];
+  TRAMOS.forEach(t=>{for(let k=0;k<por[t.id];k++){
+    const tipo=tipos[Math.floor(r()*tipos.length)],dias=1+Math.floor(r()*40),test=1+Math.floor(r()*11);
+    const c={id:'ATY-0'+(n++),tramo:t.id,tipo,titulo:TITULOS[tipo][Math.floor(r()*TITULOS[tipo].length)],lat:t.c[0]+(r()-.5)*.02,lng:t.c[1]+(r()-.5)*.02,testigos:test,fotos:[],creado:hoy-dias*DIA,estado:'publicado',hist:[],autor:ALIAS[Math.floor(r()*ALIAS.length)]};
+    for(let f=0;f<Math.min(test,4);f++)c.fotos.push({src:'ej:'+(n*10+f),sitio:r()>.15,ts:c.creado+f*DIA*r()*3});
+    c.hist.push({ts:c.creado,txt:'Primer registro',k:'ok'},{ts:c.creado+DIA*.6,txt:'Publicado tras revisión',k:'ok'});
+    if(dias>24){c.estado='entregado';c.hist.push({ts:c.creado+DIA*20,txt:'Entregado a CONAGUA con acuse',k:'ok'})}
+    casos.push(c)}});
+  // caso de demostración cerca del punto de ejemplo
+  const d=casos.find(c=>c.tramo==='hue');Object.assign(d,{id:'ATY-0418',tipo:'descarga',titulo:'Presunta descarga con espuma junto al puente',lat:19.2042,lng:-98.3551,testigos:9,estado:'publicado'});
+  d.creado=hoy-23*DIA;d.hist=[{ts:d.creado,txt:'Primer registro',k:'ok'},{ts:d.creado+DIA,txt:'Publicado tras revisión',k:'ok'}];
+  const pend=[
+    {folio:'R-0911',alias:'RioVivo_88',tipo:'basura',nota:'Mucha basura atorada bajo el puente después de la lluvia.',tramo:'cho',lat:19.068,lng:-98.27,ts:hoy-30*36e5,sitio:true,foto:'ej:91',estado:'revision',caso:null},
+    {folio:'R-0912',alias:'Anónimo_217',tipo:'descarga',nota:'Sale agua de color rojizo de la planta textil de junto.',tramo:'tex',lat:19.286,lng:-98.431,ts:hoy-20*36e5,sitio:true,foto:'ej:92',estado:'revision',caso:null},
+    {folio:'R-0913',alias:'Ajolote_42',tipo:'espuma',nota:'',tramo:'hue',lat:19.2045,lng:-98.3548,ts:hoy-6*36e5,sitio:false,foto:'ej:93',estado:'revision',caso:'ATY-0418'}];
+  return {v:1,alias:null,brigada:'',regs:[],pend,casos,vistos:{},cola:[],rol:'publico',sinSenal:false,apuntado:{},expedientes:{},folio:420,bienvenida:false,bloqueados:[]};
+}
+const KEY='ojo-atoyac-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||S.v!==1)S=semilla();
+function guarda(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('El teléfono no tiene espacio para guardar más fotos en el prototipo.')}}
+const fsrc=(f,tipo)=>typeof f==='string'&&f.startsWith('ej:')?fotoEj(+f.slice(3),tipo):f;
+const tramo=id=>TRAMOS.find(t=>t.id===id)||{n:'Fuera de los tramos'};
+const caso=id=>S.casos.find(c=>c.id===id);
+const fecha=(ts,h)=>new Date(ts).toLocaleDateString('es-MX',{day:'numeric',month:'short'})+(h?' · '+new Date(ts).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'');
+const hace=ts=>{const d=Math.floor((Date.now()-ts)/DIA);return d<1?'hoy':d===1?'ayer':'hace '+d+' días'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function dist(a,b,c,d){const R=6371e3,t=Math.PI/180,x=(d-b)*t*Math.cos((a+c)/2*t),y=(c-a)*t;return Math.sqrt(x*x+y*y)*R}
+function distRio(lat,lng){let m=1e9;for(let i=0;i<RIO.length-1;i++){for(let k=0;k<=10;k++){const p=RIO[i],q=RIO[i+1];m=Math.min(m,dist(lat,lng,p[0]+(q[0]-p[0])*k/10,p[1]+(q[1]-p[1])*k/10))}}return m}
+function tramoDe(lat,lng){let b=null,m=1e9;TRAMOS.forEach(t=>{const d=dist(lat,lng,t.c[0],t.c[1]);if(d<m){m=d;b=t.id}});return b}
+const visibles=()=>S.casos.filter(c=>c.estado!=='revision'&&c.estado!=='rechazado');
+const ESTADO={revision:['a','En revisión'],publicado:['o','Publicado'],expediente:['s','En expediente'],entregado:['r','Entregado'],rechazado:['g','No publicado'],cola:['a','Sin enviar'],pedir:['s','Falta información']};
+const chipE=e=>`<span class="chip ${ESTADO[e][0]}">${ESTADO[e][1]}</span>`;
+
+/* ================= utilidades de interfaz ================= */
+let tT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('ver');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('ver'),3200)}
+function hoja(html){const h=document.getElementById('hoja');h.innerHTML=html;pintaIconos(h);document.getElementById('velo').classList.add('ver');const f=h.querySelector('input,button,select,textarea');f&&f.focus()}
+function cierraHoja(){document.getElementById('velo').classList.remove('ver')}
+document.getElementById('velo').addEventListener('click',e=>{if(e.target.id==='velo')cierraHoja()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cierraHoja()});
+const cabeza=(t,atras='#rio',extra='')=>`<div class="top"><button class="back" data-go="${atras}" aria-label="Volver">${ic('back','g')}</button><b class="h2" style="flex:1">${t}</b>${extra}</div>`;
+
+/* ================= rutas ================= */
+let mapaObj=null,stream=null,REG=null,blurDraft=[];
+function ir(h){if(location.hash===h)render();else location.hash=h}
+window.addEventListener('hashchange',render);
+function render(){
+  const [r,a,b]=(location.hash.slice(1)||'').split('/');
+  if(!S.bienvenida&&r!=='bienvenida'){location.replace('#bienvenida');return}
+  if(r!=='camara')paraCamara();
+  if(mapaObj&&r!=='mapa'){mapaObj.remove();mapaObj=null}
+  const V={bienvenida,rio,tramo:vTramo,mapa,camara,reg:vReg,enviado,caso:vCaso,yo,comunidad,noticias,revision,revisar,expediente,informe};
+  const f=V[r]||rio;
+  const app=document.getElementById('app');
+  app.innerHTML=f(a,b)||'';app.scrollTop=0;pintaIconos(app);
+  const conDock=['rio','tramo','mapa','yo','noticias','comunidad',''].includes(r)||!V[r];
+  document.getElementById('dock').style.display=conDock?'flex':'none';
+  const sec={yo:'yo',noticias:'noticias',comunidad:'comunidad'}[r]||'rio';
+  ['rio','noticias','comunidad','yo'].forEach(k=>document.getElementById('d-'+k).classList.toggle('on',k===sec));
+  document.getElementById('linea').style.display=['bienvenida','camara','informe'].includes(r)?'none':'flex';
+  document.getElementById('linea').style.bottom=conDock?'88px':'16px';
+  if(r==='mapa')iniciaMapa(a);
+  if(r==='camara')iniciaCamara();
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();cierraHoja();ir(g.dataset.go);return}
+  const a=e.target.closest('[data-act]');if(a){e.preventDefault();ACC[a.dataset.act]&&ACC[a.dataset.act](a.dataset.v,a,e)}
+});
+
+/* ================= 1 bienvenida ================= */
+function bienvenida(){
+  return `<div class="cu" style="background:var(--rio);color:#fff;justify-content:space-between;min-height:100%;padding:32px 24px">
+  <div><div class="tt" style="font-size:20px">Grita por el Atoyac</div><div class="peq" style="font-weight:700;letter-spacing:.1em;opacity:.85">CIUDADANOS POR EL RÍO ATOYAC</div>
+  <h1 class="tt" style="font-size:48px;line-height:.95;margin-top:16px">Mira el río.<br>Cuéntalo.<br><span style="color:#FFB48A">Que se sepa.</span></h1></div>
+  <svg viewBox="0 0 268 90" style="width:100%" aria-hidden="true"><path d="M0 60 C40 20 80 80 134 50 S220 20 268 45" stroke="#7FB2D6" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M0 60 C40 20 80 80 134 50 S220 20 268 45" stroke="#fff" stroke-width="2" stroke-dasharray="2 8" fill="none" stroke-linecap="round"/><circle cx="96" cy="58" r="7" fill="#C2410C" stroke="#fff" stroke-width="2"/><circle cx="190" cy="34" r="7" fill="#C2410C" stroke="#fff" stroke-width="2"/></svg>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   ${[['camera','Toma la foto ahí mismo: la hora y el lugar se registran solos.'],['shield','Un equipo lo revisa y tapa rostros y placas antes de publicarlo.'],['file','Los casos se juntan y se entregan a las autoridades.']].map(([i,t])=>`<div style="display:flex;gap:12px;align-items:flex-start"><span class="circ" style="background:rgba(255,255,255,.15);width:36px;height:36px">${ic(i)}</span><span>${t}</span></div>`).join('')}
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <button class="btn" style="background:#fff;color:var(--rio)" data-act="entrar">Ver el río ahora</button>
+   <p class="peq" style="text-align:center;opacity:.9">No necesitas cuenta para mirar. Es una plataforma ciudadana; no es un canal oficial de gobierno ni sustituye una denuncia formal.</p>
+   <p class="peq" style="text-align:center;opacity:.75">Prototipo con datos de ejemplo.</p>
+  </div></div>`;
+}
+
+/* ================= 2 el río ================= */
+let primeraCarga=true;
+function rio(tab='tramos'){
+  const hoy=new Date();
+  const cab=`<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="peq mut">${hoy.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</div><h1 class="h1">El río hoy</h1></div><button class="chip r" style="min-height:44px;padding:0 14px" data-go="#mapa">${ic('map','p')}Mapa</button></div>
+  <div class="seg" role="tablist">${['tramos','casos','datos'].map(t=>`<button role="tab" aria-selected="${t===tab}" class="${t===tab?'on':''}" data-go="#rio/${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`;
+  if(primeraCarga){primeraCarga=false;setTimeout(render,450);return `<div class="cu">${cab}<div class="esq" style="height:56px"></div><div class="esq" style="height:360px"></div></div>`}
+  const cuerpo=tab==='casos'?listaCasos():tab==='datos'?datos():tramos();
+  return `<div class="cu">${cab}${cuerpo}</div>`;
+}
+function tramos(){
+  const vis=visibles(),sem=Date.now()-7*DIA,nuevos=vis.filter(c=>c.creado>sem);
+  const porT=TRAMOS.map(t=>{const cs=vis.filter(c=>c.tramo===t.id&&c.estado!=='entregado');return{t,cs,regs:cs.reduce((a,c)=>a+c.testigos,0)}});
+  const max=Math.max(1,...porT.map(p=>p.regs));
+  let alerta='';
+  if(nuevos.length){const tt={};nuevos.forEach(c=>tt[c.tramo]=(tt[c.tramo]||0)+1);const mayor=Object.entries(tt).sort((a,b)=>b[1]-a[1])[0];
+    alerta=`<button class="aviso s" style="text-align:left" data-go="#tramo/${mayor[0]}">${ic('alert')}<span><b>${nuevos.length} caso${nuevos.length>1?'s':''} nuevo${nuevos.length>1?'s':''}</b> esta semana. El tramo con más: ${tramo(mayor[0]).n}.</span></button>`}
+  const H=porT.length*76,ys=porT.map((p,i)=>38+i*76);
+  const path=`M32 0 `+ys.map((y,i)=>`C${i%2?10:54} ${y-30} ${i%2?10:54} ${y-8} 32 ${y}`).join(' ')+` L32 ${H}`;
+  const dots=porT.map((p,i)=>{const r=p.regs?6+10*p.regs/max:5,col=p.regs?(p.regs/max>.45?'#C2410C':'#E9A27E'):'#BFD6E6';return `<circle cx="32" cy="${ys[i]}" r="${r}" fill="${col}" ${p.regs?'':'stroke="#1F5F8B"'}/>`}).join('');
+  return `${alerta}
+  <div class="rio-l">
+    <svg viewBox="0 0 64 ${H}" style="width:64px;height:${H}px" aria-hidden="true"><path d="${path}" stroke="#BFD6E6" stroke-width="14" fill="none" stroke-linecap="round"/><path d="${path}" stroke="#1F5F8B" stroke-width="3" fill="none"/>${dots}</svg>
+    <div>${porT.map(p=>`<button class="tramo" style="height:76px" data-go="#tramo/${p.t.id}"><span><b>${p.t.n}</b><br><span class="peq mut">${p.regs?`${p.regs} registros · ${p.cs.length} caso${p.cs.length>1?'s':''} abierto${p.cs.length>1?'s':''}`:'Sin casos abiertos'}</span></span>${ic('chev','mut')}</button>`).join('')}</div>
+  </div>
+  <p class="peq mut">El río corre de arriba abajo. Tramos y ubicaciones aproximados, de ejemplo: los define la asociación.</p>`;
+}
+function tarjetaCaso(c){
+  return `<button class="fila" data-go="#caso/${c.id}"><div class="foto" style="width:56px;height:56px;flex:none"><img alt="" src="${fsrc(c.fotos[0]?.src,c.tipo)}"></div><div style="flex:1;min-width:0"><b style="display:block">${esc(c.titulo)}</b><span class="peq mut">${tramo(c.tramo).n} · ${c.testigos} testigo${c.testigos>1?'s':''} · ${hace(c.creado)}</span></div>${chipE(c.estado)}</button>`;
+}
+let filtroTipo='';
+function listaCasos(){
+  let cs=visibles().filter(c=>!S.bloqueados.includes(c.autor));if(filtroTipo)cs=cs.filter(c=>c.tipo===filtroTipo);
+  cs.sort((a,b)=>b.creado-a.creado);
+  return `<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">${[['','Todos'],...Object.entries(TIPOS).filter(([k])=>k!=='otra').map(([k,v])=>[k,v.n])].map(([k,n])=>`<button class="chip ${filtroTipo===k?'r':'g'}" style="min-height:40px;padding:0 14px" data-act="filtro" data-v="${k}">${n}</button>`).join('')}</div>
+  ${cs.length?`<div class="box lista" style="padding:0 16px">${cs.map(tarjetaCaso).join('')}</div>`:`<div class="vacio"><span class="circ">${ic('check','g')}</span><b>No hay casos de este tipo</b><span class="peq mut">Cuando alguien registre uno y se revise, aparecerá aquí.</span></div>`}`;
+}
+function datos(){
+  const vis=visibles(),mes=new Date();mes.setDate(1);mes.setHours(0,0,0,0);
+  const regsMes=vis.filter(c=>c.creado>=mes.getTime()).reduce((a,c)=>a+c.testigos,0);
+  const abiertos=vis.filter(c=>c.estado!=='entregado').length,entregados=vis.filter(c=>c.estado==='entregado').length;
+  const pt=TRAMOS.map(t=>({t,n:vis.filter(c=>c.tramo===t.id).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n),mx=Math.max(1,...pt.map(x=>x.n));
+  const tipos=Object.keys(TIPOS).map(k=>({k,n:vis.filter(c=>c.tipo===k).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n),tot=vis.length||1;
+  const tonos=['#1F5F8B','#5B8DB3','#9EC2DB','#CBDDEA','#E5EEF5'];
+  return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+   <div class="box" style="padding:12px"><div class="tt" style="font-size:26px">${regsMes}</div><div class="peq mut">registros este mes</div></div>
+   <div class="box" style="padding:12px"><div class="tt" style="font-size:26px;color:var(--rio)">${abiertos}</div><div class="peq mut">casos abiertos</div></div>
+   <div class="box" style="padding:12px"><div class="tt" style="font-size:26px">${entregados}</div><div class="peq mut">entregados</div></div></div>
+  <div class="box"><b>Casos por tramo</b><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">${pt.map(x=>`<div><div style="display:flex;justify-content:space-between" class="peq"><span>${x.t.n}</span><b>${x.n}</b></div><div class="barra"><i style="width:${100*x.n/mx}%"></i></div></div>`).join('')}</div></div>
+  <div class="box"><b>Qué se registra</b><div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:10px">${tipos.map((x,i)=>`<i style="width:${100*x.n/tot}%;background:${tonos[i]}"></i>`).join('')}</div>
+   <div style="display:flex;flex-direction:column;gap:4px;margin-top:10px">${tipos.map((x,i)=>`<div class="peq" style="display:flex;align-items:center;gap:8px"><i style="width:12px;height:12px;border-radius:3px;background:${tonos[i]};border:1px solid var(--linea)"></i><span style="flex:1">${TIPOS[x.k].n}</span><b>${Math.round(100*x.n/tot)}%</b></div>`).join('')}</div></div>
+  <button class="btn sec" data-act="csv">${ic('download')}Descargar los datos (CSV)</button>
+  <p class="peq mut">Los datos abiertos no incluyen alias, hora exacta ni fotos. La ubicación se redondea a unos 100 m.</p>`;
+}
+function vTramo(id){
+  const t=tramo(id),cs=visibles().filter(c=>c.tramo===id).sort((a,b)=>b.creado-a.creado);
+  return `<div class="cu">${cabeza(t.n,'#rio')}
+  ${cs.length?`<div class="box lista" style="padding:0 16px">${cs.map(tarjetaCaso).join('')}</div>`:`<div class="vacio"><span class="circ">${ic('waves','g')}</span><b>Sin casos en este tramo</b><span class="peq mut">Si ves algo en esta parte del río, regístralo.</span><button class="btn pri mini" data-act="registrar">${ic('camera')}Registrar</button></div>`}
+  <button class="btn sec" data-go="#mapa/${id}">${ic('map')}Ver este tramo en el mapa</button></div>`;
+}
+
+/* ================= 7 mapa de la cuenca ================= */
+const CAA={s:18.85,n:19.75,o:-98.70,e:-97.90,paso:.1};
+const PLANTAS=[
+ {n:'PTAR Tlaxco',lugar:'Tlaxco, Tlaxcala',obra:'Reingeniería',av:'más de 85 %',pct:85,extra:'Línea de conducción y humedal: más de 95 %',c:[19.6136,-98.1197]},
+ {n:'PTAR Acopinalco',lugar:'Tlaxcala',obra:'Modernización',av:'más de 95 %',pct:95,extra:'Beneficiará, junto con Tecomalucan, a más de 10,500 personas',c:null},
+ {n:'PTAR Tecomalucan',lugar:'Tlaxcala',obra:'Modernización',av:'más de 95 %',pct:95,extra:'',c:null},
+ {n:'PTAR Juárez Coronaco',lugar:'Puebla',obra:'Construcción nueva',av:'etapa final',pct:null,extra:'Inversión de casi 100 millones de pesos',c:null}];
+const COLECTORES={lugares:'Tlahuapan, San Matías Tlalancaleca, Tlaxco, Atlangatepec, Tecomalucan y Acopinalco',inv:'casi 180 millones de pesos'};
+const FUENTE_OBRAS={t:'Conagua, comunicado del 5 nov 2026',u:'https://www.gob.mx/conagua/prensa/conagua-registra-avances-significativos-en-infraestructura-para-el-saneamiento-y-restauracion-del-rio-atoyac-en-tlaxcala-y-puebla?idiom=es'};
+const CAPAS={cuadricula:true,denuncias:true,plantas:true};let periodo='todo';
+const celdaDe=(lat,lng)=>{const f=Math.floor((CAA.n-lat)/CAA.paso),c=Math.floor((lng-CAA.o)/CAA.paso);return f<0||c<0||lat<CAA.s||lng>CAA.e?null:String.fromCharCode(65+c)+(f+1)};
+function casosPeriodo(){const d={mes:30,seis:182,todo:1e5}[periodo];return visibles().filter(c=>c.creado>=Date.now()-d*DIA)}
+function mapa(){
+  const cap=(k,n,i)=>`<button class="chip ${CAPAS[k]?'r':'g'}" style="min-height:40px;padding:0 12px" data-act="capa" data-v="${k}" aria-pressed="${CAPAS[k]}">${ic(i,'p')}${n}</button>`;
+  return `<div style="flex:1;display:flex;flex-direction:column;position:relative">
+   <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;background:var(--papel);border-bottom:1px solid var(--linea)">
+     <div class="top"><button class="back" data-go="#rio" aria-label="Volver">${ic('back','g')}</button><b class="h2" style="flex:1">Cuenca Alta del Atoyac</b></div>
+     <div style="display:flex;gap:6px;overflow-x:auto">${cap('cuadricula','Secciones','grid')}${cap('denuncias','Denuncias','drop')}${cap('plantas','Plantas','factory')}</div>
+     ${CAPAS.cuadricula?`<div class="seg">${[['mes','30 días'],['seis','6 meses'],['todo','Todo']].map(([k,n])=>`<button class="${periodo===k?'on':''}" data-act="periodo" data-v="${k}">${n}</button>`).join('')}</div>`:''}
+   </div>
+   <div id="mapa" role="region" aria-label="Mapa de la cuenca alta del río Atoyac"></div>
+   <div id="ficha" style="position:absolute;left:12px;right:12px;bottom:12px;z-index:500"></div>
+  </div>`;
+}
+function iniciaMapa(tid){
+  if(typeof L==='undefined'){document.getElementById('mapa').innerHTML=`<div class="vacio" style="height:100%;justify-content:center"><span class="circ">${ic('wifioff','g')}</span><b>El mapa necesita internet</b><span class="peq mut">Revisa tu conexión. Mientras, puedes ver los casos por tramo.</span><button class="btn sec mini" data-go="#rio/casos">Ver la lista de casos</button></div>`;pintaIconos();return}
+  mapaObj=L.map('mapa',{zoomControl:false}).setView([19.25,-98.30],9);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:18,className:'teselas'}).addTo(mapaObj);
+  L.polyline(RIO,{color:'#7FB2D6',weight:8,opacity:.9}).addTo(mapaObj);
+  const cs=casosPeriodo();
+  if(CAPAS.cuadricula){
+    const cuenta={};cs.forEach(c=>{const k=celdaDe(c.lat,c.lng);if(k)cuenta[k]=(cuenta[k]||0)+c.testigos});
+    const max=Math.max(1,...Object.values(cuenta)),tonos=['#FBE4D8','#F2B48F','#E07A45','#C2410C','#7A2906'];
+    for(let lat=CAA.n;lat>CAA.s+1e-9;lat-=CAA.paso)for(let lng=CAA.o;lng<CAA.e-1e-9;lng+=CAA.paso){
+      const k=celdaDe(lat-CAA.paso/2,lng+CAA.paso/2),n=cuenta[k]||0,t=n?tonos[Math.min(4,Math.floor(4*n/max+.0001))]:null;
+      const r=L.rectangle([[lat-CAA.paso,lng],[lat,lng+CAA.paso]],{color:'#15212B',weight:.6,opacity:.35,fillColor:t||'#fff',fillOpacity:t?.55:0}).addTo(mapaObj);
+      r.on('click',()=>fichaCelda(k,n,cs));
+      if(n)L.marker([lat-CAA.paso/2,lng+CAA.paso/2],{interactive:false,icon:L.divIcon({className:'',html:`<span style="font:700 11px var(--c);color:#15212B">${k}</span>`,iconSize:[24,14]})}).addTo(mapaObj);
+    }
+  }
+  if(CAPAS.denuncias)cs.forEach(c=>{const m=L.circleMarker([c.lat,c.lng],{radius:5+Math.min(10,c.testigos),color:'#fff',weight:2,fillColor:c.estado==='entregado'?'#1F5F8B':'#C2410C',fillOpacity:.95}).addTo(mapaObj);m.on('click',e=>{L.DomEvent.stopPropagation(e);fichaMapa(c)})});
+  if(CAPAS.plantas)PLANTAS.filter(p=>p.c).forEach(p=>{const m=L.marker(p.c,{icon:L.divIcon({className:'',html:`<span style="display:flex;width:30px;height:30px;border-radius:8px;background:#2E7D4F;color:#fff;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)">${ic('factory','p')}</span>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(mapaObj);m.on('click',()=>fichaPlanta())});
+  if(tid){const t=tramo(tid);t.c&&mapaObj.setView(t.c,12)}
+  leyenda();
+}
+function leyenda(){document.getElementById('ficha').innerHTML=`<div class="box peq" style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 12px;margin-right:64px">
+  ${CAPAS.cuadricula?`<span style="display:flex;gap:2px">${['#FBE4D8','#F2B48F','#E07A45','#C2410C','#7A2906'].map(c=>`<i style="width:12px;height:12px;background:${c}"></i>`).join('')}</span>Más denuncias`:''}
+  ${CAPAS.denuncias?`<span style="width:12px;height:12px;border-radius:50%;background:#C2410C"></span>Abierta<span style="width:12px;height:12px;border-radius:50%;background:#1F5F8B"></span>Entregada`:''}
+  ${CAPAS.plantas?`<button style="display:flex;gap:6px;align-items:center;min-height:32px;color:var(--ok);font-weight:700" data-act="verPlantas"><span style="width:12px;height:12px;border-radius:3px;background:#2E7D4F"></span>Plantas</button>`:''}</div>`}
+function fichaCelda(k,n,cs){const en=cs.filter(c=>celdaDe(c.lat,c.lng)===k),tipos={};en.forEach(c=>tipos[c.tipo]=(tipos[c.tipo]||0)+c.testigos);const top=Object.entries(tipos).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('ficha').innerHTML=`<div class="box" style="margin-right:64px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Sección ${k}</b><button data-act="cerrarFicha" aria-label="Cerrar" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center">${ic('x')}</button></div>
+  <div class="peq mut">${n?`${n} registros en ${en.length} caso${en.length>1?'s':''} · lo más registrado: ${TIPOS[top[0]].n}`:'Sin registros en este periodo'}</div>
+  ${en.slice(0,2).map(c=>`<button class="fila" style="padding:8px 0" data-go="#caso/${c.id}"><span style="flex:1"><b>${esc(c.titulo)}</b></span>${ic('chev')}</button>`).join('')}</div>`;pintaIconos(document.getElementById('ficha'))}
+function fichaMapa(c){document.getElementById('ficha').innerHTML=`<button class="box" style="display:flex;gap:12px;align-items:center;width:calc(100% - 64px);text-align:left" data-go="#caso/${c.id}"><div class="foto" style="width:56px;height:56px;flex:none"><img alt="" src="${fsrc(c.fotos[0]?.src,c.tipo)}"></div><div style="flex:1"><b>${esc(c.titulo)}</b><div class="peq mut">${c.testigos} testigos · sección ${celdaDe(c.lat,c.lng)} · ${hace(c.creado)}</div></div>${ic('chev')}</button>`;pintaIconos(document.getElementById('ficha'))}
+function fichaPlanta(){ACC.verPlantas()}
+function listaPlantas(){return `<div class="box lista" style="padding:0 16px">${PLANTAS.map(p=>`<div class="fila" style="align-items:flex-start"><span class="circ" style="background:var(--ok-claro);color:var(--ok)">${ic('factory')}</span><div style="flex:1"><b>${p.n}</b><div class="peq mut">${p.lugar} · ${p.obra}</div>${p.pct?`<div class="barra" style="margin-top:6px"><i style="width:${p.pct}%;background:var(--ok)"></i></div>`:''}<div class="peq" style="margin-top:4px"><b>Avance: ${p.av}</b>${p.extra?' · '+p.extra:''}</div>${p.c?'':'<div class="peq mut">Ubicación exacta por confirmar; no aparece en el mapa.</div>'}</div></div>`).join('')}
+  <div class="fila" style="align-items:flex-start"><span class="circ" style="background:var(--rio-claro);color:var(--rio)">${ic('waves')}</span><div style="flex:1"><b>Colectores</b><div class="peq mut">${COLECTORES.lugares}</div><div class="peq">Inversión conjunta: ${COLECTORES.inv}</div></div></div></div>
+  <a class="peq" style="color:var(--rio);font-weight:700;display:flex;gap:6px;align-items:center;min-height:44px" href="${FUENTE_OBRAS.u}" target="_blank" rel="noopener">${ic('link','p')}Fuente: ${FUENTE_OBRAS.t}</a>`}
+
+/* ================= 3 registrar · cámara ================= */
+let geo=null,geoW=null;
+function nuevoReg(){REG={foto:null,sitio:true,ts:null,lat:null,lng:null,ej:false,tipo:null,nota:'',caso:null,decidido:false}}
+function camara(){
+  return `<div class="cam">
+   <video id="vid" playsinline muted autoplay></video>
+   <div id="sinCam" class="prev" style="display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:24px;background:linear-gradient(180deg,#5C6B5A,#3C4B52)"></div>
+   <div class="arr"><button class="x" data-act="salirCam" aria-label="Cancelar">${ic('x')}</button><span class="chip" id="gps" style="background:rgba(0,0,0,.55);color:#fff;min-height:32px"><span class="pulso" style="width:8px;height:8px;border-radius:50%;background:#E9A27E;display:inline-block"></span>Buscando ubicación…</span></div>
+   <div class="sel" id="sello"></div>
+   <div class="ctrl">
+     <button class="lado" data-act="galeria">${ic('image','g')}Galería</button>
+     <button class="disp" data-act="disparar" aria-label="Tomar foto"><i></i></button>
+     <button class="lado" data-act="fotoEjemplo">${ic('refresh','g')}Ejemplo</button>
+   </div></div>`;
+}
+function actualizaSello(){
+  const s=document.getElementById('sello');if(!s)return;
+  const t=new Date();
+  s.innerHTML=`<div style="display:flex;gap:8px;align-items:center">${ic('clock','p')}${t.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})} · ${t.toLocaleTimeString('es-MX')}</div>
+  <div style="display:flex;gap:8px;align-items:center">${ic('pin','p')}${geo?`${geo.lat.toFixed(4)}, ${geo.lng.toFixed(4)} · ${tramo(tramoDe(geo.lat,geo.lng)).n}`:'Esperando ubicación'}</div>
+  <div style="opacity:.75;margin-top:2px">Este sello se graba en la foto y no se puede cambiar.</div>`;
+}
+let selloT;
+async function iniciaCamara(){
+  if(!REG)nuevoReg();geo=null;
+  const g=document.getElementById('gps');
+  const ejemplo=()=>{geo={lat:19.2048,lng:-98.3546,acc:6,ej:true};g.innerHTML=`<span style="width:8px;height:8px;border-radius:50%;background:#E9C46A;display:inline-block"></span>Ubicación de ejemplo`};
+  if(navigator.geolocation){geoW=navigator.geolocation.watchPosition(p=>{const lat=p.coords.latitude,lng=p.coords.longitude;
+      if(distRio(lat,lng)>30000){ejemplo();return}
+      geo={lat,lng,acc:p.coords.accuracy};g.innerHTML=`<span class="pulso" style="width:8px;height:8px;border-radius:50%;background:#5BD08A;display:inline-block"></span>GPS listo · ±${Math.round(p.coords.accuracy)} m`},()=>ejemplo(),{enableHighAccuracy:true,timeout:6000})}
+  else ejemplo();
+  setTimeout(()=>{if(!geo)ejemplo()},6500);
+  actualizaSello();clearInterval(selloT);selloT=setInterval(actualizaSello,1000);
+  const sc=document.getElementById('sinCam');
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});document.getElementById('vid').srcObject=stream}
+  catch(e){sc.style.display='flex';sc.innerHTML=`${ic('camera','xg')}<b>No pudimos abrir la cámara aquí</b><span class="peq" style="opacity:.85">Puedes tomar la foto con la cámara del teléfono, o usar una foto de ejemplo para probar.</span><button class="btn" style="background:#fff;color:var(--tinta);width:auto" data-act="camaraNativa">${ic('camera')}Abrir cámara del teléfono</button>`;pintaIconos(sc)}
+}
+function paraCamara(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(geoW!=null){navigator.geolocation.clearWatch(geoW);geoW=null}clearInterval(selloT)}
+function sellar(fuente,w,h,sitio,tsF){
+  const max=900,k=Math.min(1,max/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+  const x=cv.getContext('2d');x.drawImage(fuente,0,0,cv.width,cv.height);
+  const t=new Date(tsF||Date.now()),fs=Math.max(14,Math.round(cv.width/40)),pad=fs*.6;
+  const l1=t.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})+' · '+t.toLocaleTimeString('es-MX'),l2=geo?`${geo.lat.toFixed(5)}, ${geo.lng.toFixed(5)}`:'Sin ubicación',l3=sitio?'Grita por el Atoyac · tomada en sitio':'Grita por el Atoyac · de galería · fecha de la foto';
+  x.font=`700 ${fs}px sans-serif`;const ww=Math.max(...[l1,l2,l3].map(s=>x.measureText(s).width))+pad*2;
+  x.fillStyle='rgba(14,20,24,.75)';x.fillRect(pad,cv.height-fs*4.4-pad,ww,fs*4.4);x.fillStyle='#fff';
+  [l1,l2,l3].forEach((s,i)=>x.fillText(s,pad*2,cv.height-fs*3.2-pad+i*fs*1.3+fs*.4));
+  return cv.toDataURL('image/jpeg',.72); // al volver a dibujar la foto se quitan sus datos ocultos (EXIF)
+}
+function tomaFoto(src,sitio,hu,tsF){REG.foto=src;REG.sitio=sitio;REG.ts=tsF||Date.now();REG.lat=geo?.lat??19.2048;REG.lng=geo?.lng??-98.3546;REG.ej=!geo||!!geo.ej;REG.autor=sitio;REG.huella=hu||null;
+  if(!hu)huella(dataURLbuf(src)).then(h=>{if(REG)REG.huella=h;const e=document.getElementById('huella');if(e&&h)e.textContent=h.slice(0,8)+'…'+h.slice(-6)});
+  const cerca=S.casos.filter(c=>c.estado!=='rechazado'&&dist(REG.lat,REG.lng,c.lat,c.lng)<300).sort((a,b)=>dist(REG.lat,REG.lng,a.lat,a.lng)-dist(REG.lat,REG.lng,b.lat,b.lng))[0];
+  REG.cerca=cerca?.id||null;paraCamara();ir('#reg')}
+function exifFecha(buf){try{const d=new DataView(buf);if(d.getUint16(0)!==0xFFD8)return null;let o=2;
+  while(o<d.byteLength-4){const m=d.getUint16(o);if((m&0xFF00)!==0xFF00)break;const len=d.getUint16(o+2);
+   if(m===0xFFE1&&d.getUint32(o+4)===0x45786966){const t=o+10,le=d.getUint16(t)===0x4949,g16=x=>d.getUint16(t+x,le),g32=x=>d.getUint32(t+x,le);
+    const ifd=(x,tags)=>{const n=g16(x),r={};for(let i=0;i<n;i++){const e=x+2+i*12,tag=g16(e);if(tags.includes(tag)){const cnt=g32(e+4);r[tag]=tag===0x8769?g32(e+8):String.fromCharCode(...new Uint8Array(buf,t+(cnt>4?g32(e+8):e+8),Math.min(cnt,19)))}}return r};
+    const i0=ifd(g32(4),[0x0132,0x8769]);let f=i0[0x8769]?ifd(i0[0x8769],[0x9003])[0x9003]:null;f=f||i0[0x0132];
+    const x=f&&f.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);return x?new Date(+x[1],x[2]-1,+x[3],+x[4],+x[5],+x[6]).getTime():null}
+   o+=2+len}}catch(e){}return null}
+async function huella(buf){try{const h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
+function dataURLbuf(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer}
+const MAX_GAL_H=48;
+async function leeArchivo(f,sitio){if(!f)return;const buf=await f.arrayBuffer();let tsF=null;
+  if(!sitio){tsF=exifFecha(buf);
+    if(!tsF){hoja(`<h2 class="h2">Esta foto no trae fecha</h2><p>De la galería solo aceptamos fotos que traen su fecha y son de las últimas ${MAX_GAL_H} horas. Así evitamos fotos viejas o tomadas por otras personas. Las fotos que pasan por WhatsApp o redes sociales pierden la fecha.</p><button class="btn pri" data-act="camaraNativa">${ic('camera')}Tomarla con la cámara</button><button class="btn sec" data-act="cerrar">Cerrar</button>`);return}
+    if(Date.now()-tsF>MAX_GAL_H*36e5){hoja(`<h2 class="h2">Esta foto es del ${fecha(tsF,1)}</h2><p>Solo aceptamos fotos de las últimas ${MAX_GAL_H} horas, para que cada registro sea de lo que está pasando ahora. Si el problema sigue, tómale una foto nueva.</p><button class="btn pri" data-act="camaraNativa">${ic('camera')}Tomar una foto nueva</button><button class="btn sec" data-act="cerrar">Cerrar</button>`);return}}
+  const hu=await huella(buf);cierraHoja();
+  const im=new Image();im.onload=()=>{tomaFoto(sellar(im,im.naturalWidth,im.naturalHeight,sitio,tsF),sitio,hu,tsF);URL.revokeObjectURL(im.src)};im.onerror=()=>toast('No pudimos leer esa imagen. Prueba con otra.');im.src=URL.createObjectURL(f)}
+document.getElementById('archivo').addEventListener('change',e=>{leeArchivo(e.target.files[0],true);e.target.value=''});
+document.getElementById('galeria').addEventListener('change',e=>{leeArchivo(e.target.files[0],false);e.target.value=''});
+
+/* ================= 4 registrar · qué viste ================= */
+function vReg(){
+  if(!REG||!REG.foto){setTimeout(()=>ir('#camara'));return ''}
+  const c=REG.cerca&&caso(REG.cerca),d=c?Math.round(dist(REG.lat,REG.lng,c.lat,c.lng)):0;
+  const mala=MALAS.test(REG.nota),fuera=distRio(REG.lat,REG.lng)>3000;
+  const listo=REG.tipo&&!mala&&(!c||REG.decidido)&&(REG.sitio||REG.autor);
+  return `<div class="cu">
+  ${cabeza('Registrar','#camara','<span class="peq mut">2 de 2</span>')}
+  <div style="display:flex;gap:8px;align-items:center"><div class="foto" style="width:96px;height:96px;flex:none"><img alt="Tu foto" src="${REG.foto}"></div>
+   <div style="display:flex;flex-direction:column;gap:6px">${REG.sitio?'<span class="chip o">Tomada en sitio</span>':'<span class="chip a">De galería · foto reciente</span>'}<span class="peq mut">${fecha(REG.ts,1)}<br>${tramo(tramoDe(REG.lat,REG.lng)).n}${REG.ej?' (ubicación de ejemplo)':''}</span><button class="peq" style="color:var(--rio);font-weight:700;text-align:left;min-height:32px" data-go="#camara">Tomar otra</button></div></div>
+  ${fuera?`<div class="aviso a">${ic('alert')}<span>Este punto parece estar lejos del río. Lo puedes enviar; el equipo lo revisará con cuidado.</span></div>`:''}
+  <h2 class="h2">¿Qué viste?</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" role="radiogroup">${Object.entries(TIPOS).map(([k,v])=>`<button role="radio" aria-checked="${REG.tipo===k}" class="tipo ${REG.tipo===k?'on':''}" ${k==='otra'?'style="grid-column:span 2;min-height:52px;flex-direction:row;align-items:center"':''} data-act="tipo" data-v="${k}">${ic(v.i,'g')}${v.n}</button>`).join('')}</div>
+  ${c?`<div class="box" style="background:var(--rio-claro);border-color:#B9D3E6">
+     <div style="display:flex;gap:10px;align-items:center;color:#123B57">${ic('users','g')}<b>Ya hay un caso a ${d} m</b></div>
+     <p class="peq" style="color:#123B57;margin-top:6px">«${esc(c.titulo)}» · ${c.testigos} persona${c.testigos>1?'s lo han':' lo ha'} registrado.</p>
+     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ${REG.caso===c.id?'rio':'sec'} mini" style="flex:1" data-act="sumar" data-v="${c.id}">${REG.caso===c.id?ic('check'):''}Sumarme a ese caso</button><button class="btn ${REG.decidido&&!REG.caso?'rio':'sec'} mini" style="flex:1" data-act="sumar" data-v="">${REG.decidido&&!REG.caso?ic('check'):''}Es otro</button></div></div>`:''}
+  ${REG.sitio?'':`<label class="check"><input type="checkbox" data-act="autor" ${REG.autor?'checked':''}><span><b>Yo tomé esta foto</b> y autorizo que se publique y se entregue a las autoridades.</span></label>`}
+  <p class="peq mut" style="display:flex;gap:6px;align-items:center">${ic('shield','p')}Huella digital de tu foto: <span id="huella" style="font-family:monospace">${REG.huella?REG.huella.slice(0,8)+'…'+REG.huella.slice(-6):'calculando…'}</span></p>
+  <label class="campo">Nota (opcional)<textarea id="nota" maxlength="280" placeholder="Describe lo que ves: color, olor, desde dónde sale…">${esc(REG.nota)}</textarea></label>
+  <div id="avisoNota">${mala?`<div class="aviso s">${ic('alert')}<span>Describe lo que ves sin acusar a nadie. Por ejemplo: «presunta descarga» en lugar de palabras como «delito» o «culpable».</span></div>`:`<p class="peq mut">Se publica como presunta irregularidad. Si mencionas una empresa, el equipo lo revisa antes.</p>`}</div>
+  <button class="btn pri" ${listo?'':'disabled'} data-act="enviar">${ic('send')}${S.sinSenal||!navigator.onLine?'Guardar y enviar con señal':'Enviar a revisión'}</button>
+  ${!REG.tipo?'<p class="peq mut" style="text-align:center;margin-top:-8px">Elige qué viste para continuar.</p>':c&&!REG.decidido?'<p class="peq mut" style="text-align:center;margin-top:-8px">Dinos si es el mismo caso o es otro.</p>':''}
+  </div>`;
+}
+document.addEventListener('input',e=>{if(e.target.id==='nota'&&REG){REG.nota=e.target.value;const m=MALAS.test(REG.nota);const was=document.querySelector('#avisoNota .aviso.s');if(!!was!==m){const p=e.target.selectionStart;render();const n=document.getElementById('nota');n.focus();n.setSelectionRange(p,p)}}});
+
+/* ================= cuenta (hoja) ================= */
+function hojaCuenta(despues){
+  hoja(`<h2 class="h2">Antes de enviar, elige tu alias</h2>
+  <p class="peq mut">Tu alias es lo único que se ve en público. Tu correo y tu ubicación nunca se publican.</p>
+  <label class="campo">Alias público<input type="text" id="cAlias" maxlength="24" placeholder="Por ejemplo: Garza_Atoyac" autocomplete="nickname"></label>
+  <label class="campo">Brigada (opcional)<select id="cBrig"><option value="">Ninguna por ahora</option>${BRIGADAS.map(b=>`<option>${b}</option>`).join('')}</select></label>
+  <label class="check"><input type="checkbox" id="cAcepto"><span>Acepto el aviso de privacidad y los términos de uso. <span class="mut">(Textos de muestra, pendientes de revisión legal.)</span></span></label>
+  <p class="peq mut">En la app real aquí se confirma un correo o un celular. El prototipo no pide datos personales.</p>
+  <button class="btn rio" data-act="crearCuenta" data-v="${despues}">Continuar</button>`);
+}
+
+/* ================= 5 enviado ================= */
+function enviado(folio){
+  const r=S.regs.find(x=>x.folio===folio);if(!r)return rio();
+  const c=r.caso&&caso(r.caso);
+  const n=c?c.testigos+(r.estado==='revision'||r.estado==='cola'?1:0):1;
+  return `<div class="cu" style="text-align:center;justify-content:center">
+   <span class="circ" style="width:80px;height:80px;background:${r.estado==='cola'?'var(--ambar-claro)':'var(--ok-claro)'};color:${r.estado==='cola'?'var(--ambar)':'var(--ok)'};margin:0 auto">${ic(r.estado==='cola'?'wifioff':'check','xg')}</span>
+   <h1 class="h1">${r.estado==='cola'?'Guardado en tu teléfono':c?'Te sumaste al caso':'Registro enviado'}</h1>
+   <div class="tt" style="font-size:32px;color:var(--rio)">${c?c.id:r.folio}</div>
+   <p class="mut">${c?`Serías la persona número ${n} en registrarlo.`:'Si el equipo lo publica, se abre un caso nuevo.'}</p>
+   <div class="box" style="text-align:left"><div class="tl">
+     <div class="${r.estado==='cola'?'ya':'ok'}"><b>${r.estado==='cola'?'Esperando señal':'Recibido'}</b><div class="peq mut">${fecha(r.ts,1)}</div></div>
+     <div><b>Revisión del equipo</b><div class="peq mut">Normalmente en menos de 48 h</div></div>
+     <div><b>Publicado en el río</b></div><div><b>Entregado a la autoridad</b></div></div></div>
+   ${r.estado==='cola'?`<div class="aviso a" style="text-align:left">${ic('wifioff')}<span>Sin señal: lo guardamos y se envía solo cuando vuelva. No cierres la sesión.</span></div>`:''}
+   <button class="btn sec" data-go="#rio">Volver al río</button>
+   <button class="btn" style="color:var(--rio)" data-go="#yo">Ver mis registros</button></div>`;
+}
+
+/* ================= 6 caso ================= */
+function vCaso(id,foto='0'){
+  const c=caso(id);if(!c)return `<div class="cu">${cabeza('Caso')}<div class="vacio"><span class="circ">${ic('alert','g')}</span><b>Este caso ya no está disponible</b><span class="peq mut">Pudo retirarse tras una revisión.</span></div></div>`;
+  const i=Math.min(+foto||0,c.fotos.length-1),f=c.fotos[i],dias=Math.max(1,Math.round((Date.now()-c.creado)/DIA)),visto=S.vistos[c.id];
+  const pend=c.hist.length<3&&c.estado==='publicado';
+  return `<div class="cu">
+  ${cabeza(tramo(c.tramo).n,'#rio/casos',`<button class="back" style="margin:0" data-act="compartir" data-v="${c.id}" aria-label="Compartir">${ic('share','g')}</button><button class="back" style="margin:0 -10px 0 0" data-act="menuCaso" data-v="${c.id}" aria-label="Más opciones">${ic('flag','g')}</button>`)}
+  <div class="foto" style="height:220px"><img alt="Evidencia ${i+1} de ${c.fotos.length}" src="${fsrc(f.src,c.tipo)}">
+   <div class="sello">${f.sitio?'En sitio':'De galería'} · ${fecha(f.ts,1)}<br>Rostros y placas tapados</div>
+   <span class="chip" style="position:absolute;right:8px;top:8px;background:rgba(0,0,0,.55);color:#fff">${i+1} de ${c.fotos.length}</span>
+   ${c.fotos.length>1?`<button style="position:absolute;inset:0 0 0 50%" aria-label="Siguiente foto" data-go="#caso/${c.id}/${(i+1)%c.fotos.length}"></button>`:''}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip s">${TIPOS[c.tipo].n}</span>${chipE(c.estado)}</div>
+  <h1 class="h2" style="font-size:22px">${esc(c.titulo)}</h1>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+   <div class="box" style="padding:10px"><div class="tt" style="font-size:22px">${c.testigos}</div><div class="peq mut">testigos</div></div>
+   <div class="box" style="padding:10px"><div class="tt" style="font-size:22px">${dias} d</div><div class="peq mut">${c.estado==='entregado'?'desde el inicio':'abierto'}</div></div>
+   <div class="box" style="padding:10px"><div class="tt" style="font-size:22px">${c.fotos.length}</div><div class="peq mut">fotos</div></div></div>
+  <div class="tl">${c.hist.map(h=>`<div class="${h.k}"><b>${h.txt}</b><span class="peq mut"> · ${fecha(h.ts)}</span></div>`).join('')}${pend?`<div><b class="mut">Entrega a la autoridad</b><span class="peq mut"> · pendiente</span></div>`:''}</div>
+  <p class="peq mut" style="border-top:1px solid var(--linea);padding-top:10px">Registro ciudadano. Presunta irregularidad; ninguna autoridad la ha verificado. La plataforma expone casos, no determina responsabilidades.</p>
+  <button class="btn ${visto?'sec':'rio'}" ${visto?'disabled':''} data-act="loVi" data-v="${c.id}">${ic(visto?'check':'eye')}${visto?'Ya lo marcaste como visto':'Yo también lo vi'}</button>
+  ${!visto?`<p class="peq mut" style="text-align:center;margin-top:-8px">Si estás ahí, mejor regístralo con foto: cuenta como testigo.</p>`:''}
+  </div>`;
+}
+
+/* ================= 9 yo ================= */
+function yo(){
+  const mios=S.regs.slice().sort((a,b)=>b.ts-a.ts),pubs=mios.filter(r=>r.estado==='publicado').length,ent=mios.filter(r=>r.caso&&caso(r.caso)?.estado==='entregado').length;
+  const ini=(S.alias||'?').replace(/[^A-Za-zÁÉÍÓÚÑ]/g,'').slice(0,2).toUpperCase()||'?';
+  const equipo=S.rol==='equipo'?`<div class="box" style="border-color:#B9D3E6"><div class="peq" style="font-weight:700;color:var(--rio);letter-spacing:.06em">EQUIPO DE LA ASOCIACIÓN</div>
+    <button class="fila" data-go="#revision">${ic('shield','g')}<span style="flex:1"><b>Por revisar</b></span><span class="chip s">${S.pend.filter(p=>p.estado==='revision').length}</span>${ic('chev')}</button>
+    <button class="fila" style="border:0" data-go="#expediente">${ic('file','g')}<span style="flex:1"><b>Expedientes</b></span>${ic('chev')}</button></div>`:'';
+  return `<div class="cu">
+  ${S.alias?`<div style="display:flex;align-items:center;gap:12px"><span class="circ" style="width:52px;height:52px;background:var(--rio);color:#fff">${esc(ini)}</span><div><h1 class="h2">${esc(S.alias)}</h1><div class="peq mut">Alias público${S.brigada?' · '+esc(S.brigada):''}</div></div></div>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+    <div class="box" style="padding:10px"><div class="tt" style="font-size:22px">${mios.length}</div><div class="peq mut">registros</div></div>
+    <div class="box" style="padding:10px"><div class="tt" style="font-size:22px">${pubs}</div><div class="peq mut">publicados</div></div>
+    <div class="box" style="padding:10px"><div class="tt" style="font-size:22px">${ent}</div><div class="peq mut">entregados</div></div></div>`
+  :`<div class="box"><h1 class="h2">Aún no tienes cuenta</h1><p class="peq mut" style="margin:6px 0 12px">Puedes mirar todo sin cuenta. La necesitas solo para registrar algo.</p><button class="btn rio" data-act="cuenta">Crear mi alias</button></div>`}
+  ${equipo}
+  <h2 class="h2">Mis registros</h2>
+  ${mios.length?`<div class="box lista" style="padding:0 16px">${mios.map(r=>`<button class="fila" ${r.caso?`data-go="#caso/${r.caso}"`:r.estado==='cola'?'':`data-act="verReg" data-v="${r.folio}"`}><div class="foto" style="width:48px;height:48px;flex:none"><img alt="" src="${fsrc(r.foto,r.tipo)}"></div><div style="flex:1;min-width:0"><b>${r.caso||r.folio}</b><div class="peq mut">${fecha(r.ts)} · ${TIPOS[r.tipo].n}${r.motivo?' · '+esc(r.motivo):''}</div></div>${chipE(r.estado)}</button>`).join('')}</div>
+   ${S.cola.length?`<div class="aviso a">${ic('wifioff')}<span>${S.cola.length} registro${S.cola.length>1?'s':''} esperando señal. Se envía${S.cola.length>1?'n':''} solo${S.cola.length>1?'s':''}.</span></div>`:''}`
+  :`<div class="vacio box"><span class="circ">${ic('camera','g')}</span><b>Aún no registras nada</b><span class="peq mut">Cuando veas algo en el río, toca el botón naranja.</span><button class="btn pri mini" data-act="registrar">${ic('camera')}Registrar</button></div>`}
+  <div class="box lista" style="padding:0 16px">
+   <button class="fila" data-act="legal" data-v="privacidad"><span style="flex:1">Aviso de privacidad</span>${ic('chev')}</button>
+   <button class="fila" data-act="legal" data-v="terminos"><span style="flex:1">Términos de uso</span>${ic('chev')}</button>
+   <button class="fila" data-act="legal" data-v="profepa"><span style="flex:1">Cómo presentar una denuncia formal</span>${ic('chev')}</button>
+   ${S.alias?`<button class="fila" data-act="eliminar" style="color:#8A2E08"><span style="flex:1">Eliminar mi cuenta</span>${ic('chev')}</button>`:''}</div>
+  <div class="box" style="background:var(--papel2)">
+   <div class="peq" style="font-weight:700;letter-spacing:.06em;color:var(--tinta2)">VISTA DE PRUEBA</div>
+   <label class="check" style="margin-top:8px"><input type="checkbox" data-act="rol" ${S.rol==='equipo'?'checked':''}><span>Ver como equipo de la asociación</span></label>
+   <label class="check"><input type="checkbox" data-act="senal" ${S.sinSenal?'checked':''}><span>Simular que no hay señal</span></label>
+   <button class="btn sec mini" style="width:100%" data-act="reiniciar">${ic('refresh')}Reiniciar el prototipo</button></div>
+  </div>`;
+}
+
+/* ================= 13 noticias ================= */
+const NOTICIAS_FECHA='18 dic 2026';
+const NOTICIAS=[
+ {f:'18 dic 2026',m:'Lo de Hoy (opinión)',t:'Un Atoyac limpio, quiere Sheinbaum',r:'Columna sobre el compromiso presidencial; cita un reporte de julio con 85 % de avance, distinto al 95 % que informa Conagua.',u:'https://lodehoy.com.mx/opinion/2026/12/18/39900/un-atoyac-limpio-quiere-sheinbaum',c:'Compromiso 92'},
+ {f:'9 dic 2026',m:'Cinco Radio',t:'Alertan por mortandad de peces y posible contaminación en el río Atoyac',r:'Vecinos de Tehuitzingo reportan peces muertos; la causa no está confirmada.',u:'https://cincoradio.com.mx/alertan-por-mortandad-de-peces-y-posible-contaminaci-n-en-el-r-o-atoyac-cr-4ab4befd748dea1c67ced4ccbee7db83/',c:'Contaminación'},
+ {f:'5 dic 2026',m:'La Jornada',t:'México y España fortalecen la limpieza del río Atoyac',r:'Proyecto conjunto para vigilar la calidad del agua y fortalecer al IMTA en el monitoreo de contaminantes en Puebla y Tlaxcala.',u:'https://www.jornada.com.mx/2026/12/05/estados/021n3est?partner=rss',c:'Saneamiento'},
+ {f:'3 dic 2026',m:'La Jornada de Oriente',t:'Llevan al Senado demanda colectiva por contaminación de los ríos Atoyac y Alseseca',r:'La demanda colectiva por las aguas residuales que llegan al Atoyac y al Alseseca se presentó en el Senado.',u:'https://www.lajornadadeoriente.com.mx/puebla/demanda-colectiva-contaminacion-rios-atoyac-alseseca-senado/',c:'Justicia ambiental'},
+ {f:'15 nov 2026',m:'Expansión Política',t:'Devolverles la vida al río Tula, Atoyac y Lerma-Santiago: la promesa que aún enfrenta pendientes',r:'Revisa el avance del compromiso de los tres ríos: obras en curso, contaminación que persiste y procedimientos administrativos abiertos.',u:'https://politica.expansion.mx/mexico/2026/11/15/sheinbaum-restauracion-de-rios-tula-atoyac-lerma-santiago',c:'Compromiso 92'},
+ {f:'5 nov 2026',m:'Conagua',t:'Avances en infraestructura para el saneamiento y restauración del río Atoyac',r:'Reporta el avance de las plantas de Tlaxco, Acopinalco, Tecomalucan y Juárez Coronaco, y de seis colectores.',u:FUENTE_OBRAS.u,c:'Compromiso 92'}];
+function noticias(tab='compromiso'){
+  const cuerpo=tab==='notas'?`
+   <div class="aviso r">${ic('refresh')}<span>Selección y resúmenes hechos con IA y revisados por el equipo. Actualizado el ${NOTICIAS_FECHA}. Abre la fuente para leer la nota completa.</span></div>
+   ${NOTICIAS.map(n=>`<a class="box" style="display:block;color:inherit;text-decoration:none" href="${n.u}" target="_blank" rel="noopener"><div style="display:flex;justify-content:space-between;gap:8px"><span class="peq mut">${n.f} · ${n.m}</span><span class="chip ${n.c==='Compromiso 92'?'r':'g'}">${n.c}</span></div><h2 class="h2" style="margin-top:6px">${n.t}</h2><p class="peq mut" style="margin-top:6px">${n.r}</p><span class="peq" style="color:var(--rio);font-weight:700;display:flex;gap:6px;align-items:center;margin-top:8px">${ic('link','p')}Leer en ${n.m}</span></a>`).join('')}`
+  :`<div class="box" style="background:var(--rio);color:#fff;border:0">
+     <div class="peq" style="opacity:.85;font-weight:700;letter-spacing:.06em">COMPROMISO PRESIDENCIAL 92</div>
+     <h2 class="h2" style="margin-top:4px;font-size:20px">Sanear y restaurar los ríos Atoyac, Tula y Lerma-Santiago</h2>
+     <p class="peq" style="opacity:.9;margin-top:6px">Lo encabeza Conagua, con Semarnat y Profepa. Presupuesto federal anunciado: 20 mil millones de pesos en el sexenio, para los tres ríos.</p></div>
+   <div class="aviso a">${ic('alert')}<span>Las cifras de avance no coinciden entre fuentes: Conagua informa más de 95 % en las obras del Atoyac; otras fuentes citan 85 %. Se muestran tal como se publicaron.</span></div>
+   <h2 class="h2">Plantas de tratamiento y colectores</h2>
+   ${listaPlantas()}
+   <button class="btn sec" data-go="#mapa">${ic('map')}Ver plantas y denuncias en el mapa</button>`;
+  return `<div class="cu"><h1 class="h1">Noticias</h1>
+  <div class="seg">${[['compromiso','Compromiso 92'],['notas','Últimas notas']].map(([k,n])=>`<button class="${k===tab?'on':''}" data-go="#noticias/${k}">${n}</button>`).join('')}</div>${cuerpo}</div>`;
+}
+
+/* ================= 10 comunidad ================= */
+const EVENTOS=[
+ {id:'e1',cat:'Residuos',t:'Jornada de limpieza en la ribera de Huejotzingo',f:'Sáb 10 ene · 8:00',lugar:'Huejotzingo, Pue.',n:34},
+ {id:'e2',cat:'Taller',t:'Taller: cómo documentar una descarga sin ponerte en riesgo',f:'Mié 14 ene · 17:00',lugar:'En línea',n:58},
+ {id:'e3',cat:'Hídrico',t:'Recorrido de observación del Zahuapan',f:'Dom 25 ene · 9:00',lugar:'Tlaxcala, Tlax.',n:12},
+ {id:'e4',cat:'Conferencia',t:'Conferencia: calidad del agua en la cuenca alta',f:'Jue 5 feb · 18:00',lugar:'Puebla, Pue.',n:90},
+ {id:'e5',cat:'Expo',t:'Expo de soluciones de agua y residuos',f:'Vie 20 feb · 10:00',lugar:'Puebla, Pue.',n:0}];
+const CATS=['Todos','Hídrico','Ambiental','Residuos','Expo','Taller','Conferencia'];let catEv='Todos';
+const ALIADOS=[
+ {g:'Academia',l:['Instituto Politécnico Nacional (IPN)','Universidad Popular Autónoma del Estado de Puebla (UPAEP)']},
+ {g:'Sector empresarial',l:['Consejo Coordinador Empresarial de Puebla (CCE)','COPARMEX Puebla','CANACINTRA Puebla','CANACO Servytur Puebla']},
+ {g:'Sociedad civil y fundaciones',l:['Fundación GC','Dale la Cara al Atoyac, A.C.','Puebla Verde, A.C.']}];
+const PERSONAS=[['Garza_Xoxtla',14],['RioVivo_88',11],['Ajolote_42',9],['Anónimo_217',6],['Colibrí_Cholula',5]];
+const MESAS=[{f:'4 dic',t:'Mesa con autoridades municipales de Huejotzingo',a:'Revisar las descargas señaladas en el tramo y responder en 30 días.',e:['a','En seguimiento']},{f:'13 nov',t:'Mesa con escuelas de la cuenca',a:'Formar brigadas escolares en 4 planteles.',e:['o','Cumplido']}];
+function comunidad(tab='agenda'){
+  const regsBr={};S.casos.forEach((c,i)=>{const b=BRIGADAS[i%BRIGADAS.length];regsBr[b]=(regsBr[b]||0)+1});
+  const pers=PERSONAS.slice();if(S.alias){const mios=S.regs.filter(r=>r.estado==='publicado').length;pers.push([S.alias,mios])}pers.sort((a,b)=>b[1]-a[1]);
+  let cuerpo;
+  if(tab==='agenda'){const evs=EVENTOS.filter(e=>catEv==='Todos'||e.cat===catEv);
+    cuerpo=`<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px">${CATS.map(c=>`<button class="chip ${catEv===c?'r':'g'}" style="min-height:40px;padding:0 12px" data-act="catEv" data-v="${c}">${c}</button>`).join('')}</div>
+    ${evs.length?evs.map((e,i)=>`<div class="box" ${i===0&&catEv==='Todos'?'style="background:var(--rio);color:#fff;border:0"':''}><div style="display:flex;justify-content:space-between;gap:8px"><span class="peq" style="font-weight:700;opacity:.85">${e.cat.toUpperCase()}</span>${S.apuntado[e.id]?`<span class="chip o">Inscrito</span>`:''}</div><h2 class="h2" style="margin-top:4px">${e.t}</h2><div class="peq" style="opacity:.9;margin-top:6px;display:flex;gap:6px;align-items:center">${ic('calendar','p')}${e.f} · ${e.lugar}</div><button class="btn mini" style="width:100%;margin-top:12px;${i===0&&catEv==='Todos'?'background:#fff;color:var(--rio)':'background:var(--rio);color:#fff'}" data-act="apuntar" data-v="${e.id}">${S.apuntado[e.id]?ic('check')+'Ya estás inscrito':'Me apunto'}</button></div>`).join('')
+    :`<div class="vacio"><span class="circ">${ic('calendar','g')}</span><b>No hay eventos de este tipo</b><span class="peq mut">Prueba con otra categoría.</span></div>`}`}
+  else if(tab==='reconocimientos')cuerpo=`<h2 class="h2">Brigadas</h2>
+    <div class="box lista" style="padding:0 16px">${Object.entries(regsBr).sort((a,b)=>b[1]-a[1]).map(([b,n],i)=>`<div class="fila"><span class="circ" style="background:${i?'var(--rio-claro)':'var(--rio)'};color:${i?'var(--rio)':'#fff'}">${i+1}</span><div style="flex:1"><b>${b}</b>${S.brigada===b?'<div class="peq" style="color:var(--rio);font-weight:700">Tu brigada</div>':''}</div><b>${n}</b></div>`).join('')}</div>
+    <h2 class="h2">Guardianes del mes</h2>
+    <div class="box lista" style="padding:0 16px">${pers.map(([a,n],i)=>`<div class="fila" ${a===S.alias?'style="background:var(--rio-claro);margin:0 -16px;padding:12px 16px;width:calc(100% + 32px)"':''}><span class="circ" style="background:var(--papel2)">${i<3?ic('star','p'):i+1}</span><div style="flex:1"><b>${esc(a)}</b>${a===S.alias?'<div class="peq" style="color:var(--rio);font-weight:700">Tú</div>':''}</div><b>${n}</b></div>`).join('')}</div>
+    <p class="peq mut">Cuentan solo los registros publicados tras revisión. Se muestra el alias, nunca el nombre.</p>`;
+  else if(tab==='mesas')cuerpo=`<p class="peq mut">Bitácora pública de los acuerdos de las mesas de diálogo entre ciudadanía y autoridades, y su avance.</p>`+MESAS.map(m=>`<div class="box"><div style="display:flex;justify-content:space-between;gap:8px"><span class="peq mut">${m.f}</span><span class="chip ${m.e[0]}">${m.e[1]}</span></div><h2 class="h2" style="margin-top:4px">${m.t}</h2><p class="peq" style="margin-top:6px"><b>Acuerdo:</b> ${m.a}</p></div>`).join('');
+  else cuerpo=ALIADOS.map(g=>`<div class="box"><div class="peq" style="font-weight:700;letter-spacing:.06em;color:var(--tinta2)">${g.g.toUpperCase()}</div><div class="lista">${g.l.map(n=>`<div class="fila"><span class="circ" style="background:var(--rio-claro);color:var(--rio)">${ic('users','p')}</span><b style="flex:1">${n}</b></div>`).join('')}</div></div>`).join('')+`<p class="peq mut">Lista preliminar. Antes de publicar la app, cada aliado debe confirmar por escrito su participación y el uso de su nombre.</p>`;
+  return `<div class="cu"><h1 class="h1">Comunidad</h1>
+  <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px" role="tablist">${[['agenda','Agenda'],['reconocimientos','Reconocimientos'],['mesas','Mesas'],['aliados','Aliados']].map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" class="chip ${k===tab?'r':'g'}" style="min-height:44px;padding:0 14px;font-size:14px" data-go="#comunidad/${k}">${n}</button>`).join('')}</div>
+  ${cuerpo}${tab==='aliados'?'':'<p class="peq mut">Eventos, personas, brigadas y acuerdos de ejemplo.</p>'}</div>`;
+}
+
+/* ================= 11 revisión ================= */
+function revision(){
+  if(S.rol!=='equipo')return `<div class="cu">${cabeza('Por revisar','#yo')}<div class="vacio"><span class="circ">${ic('shield','g')}</span><b>Solo para el equipo</b><span class="peq mut">Activa «Ver como equipo» en Yo › Vista de prueba.</span></div></div>`;
+  const ps=S.pend.filter(p=>p.estado==='revision').sort((a,b)=>a.ts-b.ts);
+  const vence=p=>Math.max(0,48-Math.floor((Date.now()-p.ts)/36e5));
+  return `<div class="cu">${cabeza('Por revisar','#yo',`<span class="chip s">${ps.length}</span>`)}
+  ${ps.length?`<div class="box lista" style="padding:0 16px">${ps.map(p=>`<button class="fila" data-go="#revisar/${p.folio}"><div class="foto" style="width:56px;height:56px;flex:none"><img alt="" src="${fsrc(p.foto,p.tipo)}"></div><div style="flex:1"><b>${TIPOS[p.tipo].n}</b><div class="peq mut">${tramo(p.tramo).n} · ${esc(p.alias)}</div></div><span class="chip ${vence(p)<12?'s':'g'}">${vence(p)} h</span></button>`).join('')}</div><p class="peq mut">El plazo de revisión es de 48 horas. Arriba, lo que vence primero.</p>`
+  :`<div class="vacio"><span class="circ">${ic('check','g')}</span><b>Todo revisado</b><span class="peq mut">No hay registros pendientes.</span></div>`}</div>`;
+}
+function revisar(folio){
+  const p=S.pend.find(x=>x.folio===folio);if(!p||p.estado!=='revision')return revision();
+  const c=p.caso&&caso(p.caso),emp=EMPRESA.test(p.nota),fuera=distRio(p.lat,p.lng)>3000;
+  if(!blurDraft.length&&!p.blur){const r=rnd(folio.length*31+p.ts%97);blurDraft=[{x:15+r()*20,y:20+r()*20,w:16,h:18,auto:1},{x:55+r()*15,y:55+r()*15,w:24,h:10,auto:1}]}
+  const auto=blurDraft.filter(b=>b.auto).length;
+  return `<div class="cu">${cabeza(TIPOS[p.tipo].n,'#revision',`<span class="peq mut">${p.folio}</span>`)}
+  <div class="foto" id="lienzo" style="height:240px;cursor:crosshair" data-act="tapar"><img alt="Evidencia a revisar" src="${fsrc(p.foto,p.tipo)}" style="pointer-events:none">${blurDraft.map(b=>`<div class="blur" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%;pointer-events:none"></div>`).join('')}
+   <div class="sello">${auto} zona${auto>1?'s':''} tapada${auto>1?'s':''} sola${auto>1?'s':''} · toca la foto para tapar más</div></div>
+  <div style="display:flex;gap:8px"><button class="btn sec mini" style="flex:1" data-act="deshacer">${ic('undo')}Deshacer</button><span class="peq mut" style="flex:2;align-self:center">${blurDraft.length} zona${blurDraft.length!==1?'s':''} tapada${blurDraft.length!==1?'s':''}</span></div>
+  <div class="box lista" style="padding:0 16px">
+   <div class="fila">${p.sitio?ic('check','', ):ic('alert')}<span style="flex:1">${p.sitio?'Tomada en sitio':'De galería: no verificada en sitio'}</span></div>
+   <div class="fila">${fuera?ic('alert'):ic('check')}<span style="flex:1">${fuera?'Lejos del río: revisa la ubicación':'Dentro de la zona del río'}</span></div>
+   ${p.nota?`<div class="fila" style="align-items:flex-start">${ic('file')}<span style="flex:1">«${esc(p.nota)}»</span></div>`:''}
+   ${emp?`<div class="fila">${ic('alert')}<span style="flex:1">La nota menciona una empresa: no publicar el nombre sin verificarlo</span><span class="chip a">Revisar</span></div>`:''}
+   <div class="fila">${ic('users')}<span style="flex:1">${c?`Se suma al caso ${c.id} (${c.testigos} testigos)`:'Abre un caso nuevo'}</span></div>
+   <div class="fila">${ic('user')}<span style="flex:1">${esc(p.alias)} · ${fecha(p.ts,1)}</span></div>
+   <div class="fila">${ic('shield')}<span style="flex:1">Huella: <span style="font-family:monospace">${p.huella?p.huella.slice(0,8)+'…'+p.huella.slice(-6):'sin huella (dato de ejemplo)'}</span>${p.autor?' · el autor declaró que la tomó':''}</span></div></div>
+  ${c?'':`<label class="campo">Título público<input type="text" id="tituloPub" value="${esc(TITULOS[p.tipo][0])}"></label>`}
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+   <button class="btn sec mini" data-act="rechazar" data-v="${p.folio}">Rechazar</button>
+   <button class="btn sec mini" data-act="pedirMas" data-v="${p.folio}">Pedir más</button>
+   <button class="btn rio mini" data-act="publicar" data-v="${p.folio}">Publicar</button></div></div>`;
+}
+
+/* ================= 12 expediente ================= */
+let expTramo='hue';
+function expediente(){
+  if(S.rol!=='equipo')return revision();
+  const cs=visibles().filter(c=>c.tramo===expTramo);
+  const key=expTramo,ex=S.expedientes[key]||{acuses:{}};
+  const regs=cs.reduce((a,c)=>a+c.testigos,0),fotos=cs.reduce((a,c)=>a+c.fotos.length,0);
+  const mes=new Date().toLocaleDateString('es-MX',{month:'long',year:'numeric'});
+  return `<div class="cu">${cabeza('Expediente','#yo')}
+  <h1 class="h1" style="text-transform:capitalize">${mes}<br><span style="color:var(--rio);text-transform:none">${tramo(expTramo).n}</span></h1>
+  <label class="campo">Tramo<select data-act="expTramo">${TRAMOS.map(t=>`<option value="${t.id}" ${t.id===expTramo?'selected':''}>${t.n}</option>`).join('')}</select></label>
+  ${cs.length?`<div class="box lista" style="padding:0 16px">
+   <div class="fila"><span style="flex:1">Casos incluidos</span><b>${cs.length}</b></div>
+   <div class="fila"><span style="flex:1">Registros y fotos</span><b>${regs} · ${fotos}</b></div></div>
+  <h2 class="h2">Entregar a</h2>
+  <div class="box lista" style="padding:0 16px">${AUTORIDADES.map(a=>{const ac=ex.acuses[a];return `<div class="fila"><span class="circ" style="background:${ac?'var(--ok-claro)':'var(--papel2)'};color:${ac?'var(--ok)':'var(--tinta2)'}">${ic(ac?'check':'file')}</span><div style="flex:1"><b>${a}</b><div class="peq mut">${ac?'Acuse cargado · '+fecha(ac):'Pendiente'}</div></div>${ac?'<span class="chip o">Acuse</span>':`<button class="btn sec mini" data-act="subirAcuse" data-v="${a}">${ic('upload','p')}Acuse</button>`}</div>`}).join('')}</div>
+  <button class="btn rio" data-go="#informe/${expTramo}">${ic('file')}Ver e imprimir el expediente</button>
+  <p class="peq mut">Al subir un acuse, los casos del tramo pasan a «Entregado» y sus testigos reciben aviso.</p>`
+  :`<div class="vacio box"><span class="circ">${ic('file','g')}</span><b>Sin casos en este tramo</b><span class="peq mut">Elige otro tramo.</span></div>`}
+  <p class="peq mut">Autoridades de ejemplo: las define la asociación.</p></div>`;
+}
+function informe(tid){
+  const cs=visibles().filter(c=>c.tramo===tid),t=tramo(tid);
+  return `<div class="cu" style="background:#fff">
+  <div class="noimp" style="display:flex;gap:8px">${cabeza('Expediente','#expediente')}</div>
+  <div><div class="peq" style="font-weight:700;letter-spacing:.08em;color:var(--senal)">CIUDADANOS POR EL RÍO ATOYAC · EXPEDIENTE CIUDADANO</div>
+  <h1 class="h1" style="margin-top:6px">${t.n}</h1><p class="mut">Generado el ${new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})} · ${cs.length} casos · ${cs.reduce((a,c)=>a+c.testigos,0)} registros</p></div>
+  <p class="peq">Este documento reúne registros ciudadanos revisados por el equipo de la asociación. Describe presuntas irregularidades observadas; no determina responsabilidades. Se solicita a la autoridad su verificación.</p>
+  ${cs.map(c=>`<div class="box" style="display:flex;gap:12px;break-inside:avoid"><div class="foto" style="width:96px;height:96px;flex:none"><img alt="" src="${fsrc(c.fotos[0]?.src,c.tipo)}"></div><div><b>${c.id} · ${esc(c.titulo)}</b><div class="peq mut">${TIPOS[c.tipo].n} · primer registro ${fecha(c.creado)} · ${c.testigos} testigos · ${c.fotos.length} fotos</div><div class="peq mut">Ubicación aproximada: ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)} · sección ${celdaDe(c.lat,c.lng)||'—'}</div>${c.fotos.filter(f=>f.huella).map(f=>`<div class="peq mut" style="font-family:monospace;word-break:break-all">SHA-256: ${f.huella}</div>`).join('')}</div></div>`).join('')}
+  <button class="btn rio noimp" data-act="imprimir">${ic('download')}Imprimir o guardar en PDF</button>
+  <p class="peq mut noimp">Datos de ejemplo.</p></div>`;
+}
+
+/* ================= acciones ================= */
+const LINEA={tel:'',wa:''}; // pendiente: número de la línea directa
+const ACC={
+  linea(){hoja(`<h2 class="h2">Línea directa de denuncia ciudadana</h2>
+    <p>Habla con el equipo de la asociación si necesitas ayuda para registrar algo o quieres reportar una descarga en este momento.</p>
+    <a class="btn rio" ${LINEA.tel?`href="tel:${LINEA.tel}"`:'aria-disabled="true" style="opacity:.55;pointer-events:none"'}>${ic('phone')}Llamar</a>
+    <a class="btn sec" ${LINEA.wa?`href="https://wa.me/${LINEA.wa}" target="_blank" rel="noopener"`:'aria-disabled="true" style="opacity:.55;pointer-events:none"'}>${ic('msg')}Escribir por WhatsApp</a>
+    ${LINEA.tel?'':'<p class="peq mut">Número por definir: lo agrega la asociación.</p>'}
+    <div class="aviso s">${ic('alert')}<span>Si hay riesgo para alguna persona, llama al <b>911</b>.</span></div>
+    <button class="btn sec" data-act="cerrar">Cerrar</button>`)},
+  capa(v){CAPAS[v]=!CAPAS[v];render()},
+  periodo(v){periodo=v;render()},
+  verPlantas(){hoja(`<h2 class="h2">Plantas de tratamiento y colectores</h2><p class="peq mut">Obras del compromiso presidencial 92 en la cuenca alta, con su avance publicado.</p>${listaPlantas()}<button class="btn sec" data-act="cerrar">Cerrar</button>`)},
+  cerrarFicha(){leyenda()},
+  catEv(v){catEv=v;render()},
+  autor(v,el){REG.autor=el.checked;render()},
+  entrar(){S.bienvenida=true;guarda();ir('#rio')},
+  registrar(){nuevoReg();ir('#camara')},
+  salirCam(){paraCamara();REG=null;history.length>1?history.back():ir('#rio')},
+  disparar(){const v=document.getElementById('vid');if(stream&&v&&v.videoWidth){tomaFoto(sellar(v,v.videoWidth,v.videoHeight,true),true)}else document.getElementById('archivo').click()},
+  camaraNativa(){document.getElementById('archivo').click()},
+  galeria(){document.getElementById('galeria').click()},
+  fotoEjemplo(){const im=new Image();im.onload=()=>tomaFoto(sellar(im,600,600,true),true);im.src=fotoEj(Math.floor(Math.random()*999),'descarga')},
+  tipo(v){REG.tipo=v;render()},
+  sumar(v){REG.caso=v||null;REG.decidido=true;render()},
+  filtro(v){filtroTipo=v;render()},
+  modoMapa(v){modoMapa=v;render()},
+  enviar(){
+    if(!S.alias){hojaCuenta('enviar');return}
+    const folio='R-'+String(++S.folio).padStart(4,'0'),sinSenal=S.sinSenal||!navigator.onLine;
+    const r={folio,tipo:REG.tipo,nota:REG.nota,foto:REG.foto,sitio:REG.sitio,huella:REG.huella,autor:!!(REG.sitio||REG.autor),lat:REG.lat,lng:REG.lng,tramo:tramoDe(REG.lat,REG.lng),ts:REG.ts,caso:REG.caso,estado:sinSenal?'cola':'revision'};
+    S.regs.push(r);
+    if(sinSenal)S.cola.push(folio);else S.pend.push({...r,alias:S.alias,mio:true});
+    guarda();REG=null;ir('#enviado/'+folio);
+  },
+  cuenta(){hojaCuenta('')},
+  crearCuenta(v){const a=document.getElementById('cAlias').value.trim();
+    if(a.length<3){toast('El alias necesita al menos 3 letras.');return}
+    if(MALAS.test(a)){toast('Elige un alias sin palabras ofensivas.');return}
+    if(!document.getElementById('cAcepto').checked){toast('Para continuar, acepta el aviso y los términos.');return}
+    S.alias=a;S.brigada=document.getElementById('cBrig').value;guarda();cierraHoja();
+    if(v==='enviar')ACC.enviar();else render()},
+  loVi(id){const c=caso(id);S.vistos[id]=1;c.testigos++;guarda();toast('Gracias. Sumamos tu confirmación al caso.');render()},
+  compartir(id){const c=caso(id),url=location.href.split('#')[0]+'#caso/'+id,txt=`${c.titulo} · ${tramo(c.tramo).n} (registro ciudadano, presunta irregularidad)`;
+    if(navigator.share)navigator.share({title:'Grita por el Atoyac',text:txt,url}).catch(()=>{});else{navigator.clipboard?.writeText(txt+' '+url);toast('Enlace copiado.')}},
+  menuCaso(id){const c=caso(id);hoja(`<h2 class="h2">¿Qué pasa con este caso?</h2>
+    ${['Muestra datos personales (rostro, placa, domicilio)','Información falsa o engañosa','Acusa a alguien sin pruebas','Soy la empresa o persona señalada y pido corrección','Otro motivo'].map((m,i)=>`<label class="check"><input type="radio" name="mot" value="${i}" ${i?'':'checked'}><span>${m}</span></label>`).join('')}
+    <p class="peq mut">El equipo revisa cada reporte en menos de 48 horas. Quien registró no sabrá quién reportó.</p>
+    <button class="btn rio" data-act="reportar">Enviar reporte</button>
+    <button class="btn sec" data-act="bloquear" data-v="${esc(c.autor)}">Dejar de ver lo de ${esc(c.autor)}</button>`)},
+  reportar(){cierraHoja();toast('Reporte enviado. Gracias por ayudar a cuidar la información.')},
+  bloquear(a){S.bloqueados.push(a);guarda();cierraHoja();toast('Ya no verás los casos de '+a+'.');ir('#rio/casos')},
+  verReg(f){const r=S.regs.find(x=>x.folio===f);hoja(`<h2 class="h2">${r.folio}</h2><div class="foto" style="height:200px"><img alt="" src="${fsrc(r.foto,r.tipo)}"></div><div>${chipE(r.estado)}</div><p class="peq mut">${TIPOS[r.tipo].n} · ${fecha(r.ts,1)} · ${tramo(r.tramo).n}</p>${r.motivo?`<div class="aviso s">${ic('alert')}<span>${esc(r.motivo)}</span></div>`:''}${r.estado==='pedir'?`<button class="btn pri" data-act="registrar">${ic('camera')}Agregar otra foto</button>`:''}<button class="btn sec" data-act="cerrar">Cerrar</button>`)},
+  cerrar(){cierraHoja()},
+  legal(v){const T={privacidad:['Aviso de privacidad','Texto de muestra. Qué datos se piden (alias, correo o celular, fotos, ubicación del registro), para qué se usan, con quién se comparten y cómo ejercer tus derechos ARCO. Lo redacta y revisa el abogado de la asociación.'],terminos:['Términos de uso','Texto de muestra. Reglas para registrar: no acusar, no publicar datos de terceros, no registrar en propiedad privada sin permiso. Causas de suspensión de cuentas. Pendiente de revisión legal.'],profepa:['Denuncia formal','Registrar aquí no es una denuncia oficial. Si quieres presentar una denuncia formal, puedes acudir a la autoridad ambiental correspondiente. La asociación compartirá aquí la guía paso a paso.']};
+    hoja(`<h2 class="h2">${T[v][0]}</h2><p>${T[v][1]}</p><button class="btn sec" data-act="cerrar">Cerrar</button>`)},
+  eliminar(){hoja(`<h2 class="h2">¿Eliminar tu cuenta?</h2><p>Se borra tu alias y tus datos. Los casos publicados se quedan, sin tu nombre, como «Usuario eliminado».</p><button class="btn pri" data-act="eliminarSi">Sí, eliminar mi cuenta</button><button class="btn sec" data-act="cerrar">Cancelar</button>`)},
+  eliminarSi(){S.alias=null;S.brigada='';S.regs=[];S.cola=[];guarda();cierraHoja();toast('Tu cuenta se eliminó.');render()},
+  rol(v,el){S.rol=el.checked?'equipo':'publico';guarda();render()},
+  senal(v,el){S.sinSenal=el.checked;guarda();if(!S.sinSenal)vaciaCola();else toast('Modo sin señal: los registros se guardan en el teléfono.');render()},
+  reiniciar(){hoja(`<h2 class="h2">¿Reiniciar el prototipo?</h2><p>Se borran los registros de prueba y vuelven los datos de ejemplo.</p><button class="btn pri" data-act="reiniciarSi">Reiniciar</button><button class="btn sec" data-act="cerrar">Cancelar</button>`)},
+  reiniciarSi(){localStorage.removeItem(KEY);S=semilla();cierraHoja();primeraCarga=true;ir('#bienvenida')},
+  apuntar(id){S.apuntado[id]=!S.apuntado[id];guarda();toast(S.apuntado[id]?'Listo, te esperamos.':'Cancelaste tu lugar.');render()},
+  tapar(v,el,e){const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;blurDraft.push({x:Math.max(0,x-8),y:Math.max(0,y-8),w:16,h:16});render()},
+  deshacer(){blurDraft.pop();render()},
+  publicar(f){const p=S.pend.find(x=>x.folio===f),now=Date.now();let id;
+    if(p.caso&&caso(p.caso)){const c=caso(p.caso);c.testigos++;c.fotos.push({src:p.foto,sitio:p.sitio,ts:p.ts,huella:p.huella});id=c.id}
+    else{id='ATY-0'+(++S.folio);const t=(document.getElementById('tituloPub')?.value||TITULOS[p.tipo][0]).trim();
+      S.casos.push({id,tramo:p.tramo,tipo:p.tipo,titulo:t,lat:p.lat,lng:p.lng,testigos:1,fotos:[{src:p.foto,sitio:p.sitio,ts:p.ts,huella:p.huella}],creado:p.ts,estado:'publicado',autor:p.alias,hist:[{ts:p.ts,txt:'Primer registro',k:'ok'},{ts:now,txt:'Publicado tras revisión',k:'ok'}]})}
+    p.estado='publicado';p.caso=id;const m=S.regs.find(r=>r.folio===f);if(m){m.estado='publicado';m.caso=id}
+    blurDraft=[];guarda();toast(`Publicado en ${id}. Se avisó a quien lo registró.`);ir('#revision')},
+  rechazar(f){hoja(`<h2 class="h2">¿Por qué no se publica?</h2>${['No se ve lo que describe','Está fuera de la zona del río','Acusa a alguien sin pruebas','Es un duplicado','Contenido ofensivo'].map((m,i)=>`<label class="check"><input type="radio" name="mr" value="${m}" ${i?'':'checked'}><span>${m}</span></label>`).join('')}<p class="peq mut">La persona recibe el motivo y puede volver a intentarlo.</p><button class="btn pri" data-act="rechazarSi" data-v="${f}">No publicar</button>`)},
+  rechazarSi(f){const mot=document.querySelector('input[name=mr]:checked').value;cambiaPend(f,'rechazado',mot);cierraHoja();toast('Se avisó el motivo a quien lo registró.');ir('#revision')},
+  pedirMas(f){cambiaPend(f,'pedir','El equipo pide otra foto más cercana o de día.');toast('Se pidió más información.');ir('#revision')},
+  expTramo(v,el){expTramo=el.value;render()},
+  subirAcuse(a){acuseDe=a;document.getElementById('acuse').click()},
+  imprimir(){window.print()},
+  csv(){const fil=[['caso','tramo','tipo','fecha_primer_registro','testigos','fotos','estado','lat_aprox','lng_aprox']].concat(visibles().map(c=>[c.id,tramo(c.tramo).n,TIPOS[c.tipo].n,new Date(c.creado).toISOString().slice(0,10),c.testigos,c.fotos.length,ESTADO[c.estado][1],c.lat.toFixed(3),c.lng.toFixed(3)]));
+    const b=new Blob(['﻿'+fil.map(f=>f.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='grita-por-el-atoyac-datos.csv';a.click();toast('Descargando datos abiertos.')}
+};
+document.addEventListener('change',e=>{const a=e.target.closest('[data-act]');if(a&&(a.tagName==='SELECT'||a.type==='checkbox')){ACC[a.dataset.act](a.value,a,e)}},true);
+document.addEventListener('click',e=>{const a=e.target.closest('input[type=checkbox][data-act],select[data-act]');if(a)e.stopImmediatePropagation()},true);
+let acuseDe=null;
+document.getElementById('acuse').addEventListener('change',e=>{if(!e.target.files[0])return;const ex=S.expedientes[expTramo]=S.expedientes[expTramo]||{acuses:{}};ex.acuses[acuseDe]=Date.now();
+  visibles().filter(c=>c.tramo===expTramo&&c.estado!=='entregado').forEach(c=>{c.estado='entregado';c.hist.push({ts:Date.now(),txt:'Entregado a '+acuseDe+' con acuse',k:'ok'})});
+  e.target.value='';guarda();toast('Acuse guardado. Los casos del tramo quedaron como entregados.');render()});
+function cambiaPend(f,estado,motivo){const p=S.pend.find(x=>x.folio===f);p.estado=estado;const m=S.regs.find(r=>r.folio===f);if(m){m.estado=estado;m.motivo=motivo}blurDraft=[];guarda()}
+function vaciaCola(){if(!S.cola.length)return;S.cola.forEach(f=>{const r=S.regs.find(x=>x.folio===f);if(r){r.estado='revision';S.pend.push({...r,alias:S.alias,mio:true})}});const n=S.cola.length;S.cola=[];guarda();toast(`Volvió la señal: se ${n>1?'enviaron':'envió'} ${n} registro${n>1?'s':''}.`)}
+window.addEventListener('online',()=>{if(!S.sinSenal){vaciaCola();render()}});
+render();
+</script>
+</body>
+</html>

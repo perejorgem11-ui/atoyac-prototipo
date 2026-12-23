@@ -67,6 +67,7 @@ button{cursor:pointer;background:none;border:0}
 .chip.o{background:var(--ok-claro);color:var(--ok-osc)}.chip.a{background:var(--ambar-claro);color:var(--ambar-osc)}
 .chip.g{background:var(--papel2);color:var(--tinta2)}
 .box{background:var(--blanco);border-radius:14px;border:1px solid var(--linea);padding:16px}
+a.btn{text-decoration:none}
 .seg{display:flex;background:var(--papel2);border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1;min-height:44px;border-radius:8px;font-weight:700;font-size:14px;color:var(--tinta2)}
 .seg button.on{background:var(--blanco);color:var(--tinta);box-shadow:var(--sombra-1)}
@@ -172,10 +173,11 @@ input[type=tel],input[type=email]{width:100%;border:1.5px solid var(--linea);bor
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="datos/barrancas.js"></script>
 <script src="datos/ptar.js"></script>
-<script src="denuncia.js?v=20261222"></script>
+<script src="denuncia.js?v=20261223"></script>
+<script src="fugas.js?v=20261223"></script>
 <script>
 /* ================= íconos ================= */
-const I={camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+const I={tap:'<path d="M3 8h9a6 6 0 0 1 6 6v1h-5v-1a1 1 0 0 0-1-1H3z"/><path d="M8 8V4M5 4h6M15.5 18.5v2.5"/>',camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
 pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
 clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',check:'<path d="M20 6 9 17l-5-5"/>',
 eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
@@ -226,8 +228,8 @@ const TRAMOS=[
  {id:'pue',n:'Puebla sur · llega el Alseseca',c:[18.975,-98.172]},
  {id:'val',n:'Presa de Valsequillo',c:[18.930,-98.130]}];
 const RIO=[[19.255,-98.52],[19.284,-98.433],[19.268,-98.372],[19.205,-98.356],[19.15,-98.31],[19.07,-98.268],[19.02,-98.23],[18.975,-98.172],[18.93,-98.13]];
-const TIPOS={descarga:{n:'Descarga al agua',i:'drop'},basura:{n:'Basura',i:'trash'},quema:{n:'Quema',i:'flame'},espuma:{n:'Espuma u olor',i:'eye'},otra:{n:'Otra',i:'plus'}};
-const TITULOS={descarga:['Presunta descarga con espuma junto al puente','Presunta descarga de agua oscura','Presunta descarga desde un tubo en la orilla'],basura:['Basura acumulada en la orilla','Cascajo y basura junto al cauce'],quema:['Quema de residuos junto al cauce'],espuma:['Espuma y olor fuerte en el agua','Agua con olor a químico'],otra:['Otra situación en el río']};
+const TIPOS={descarga:{n:'Descarga al agua',i:'drop'},basura:{n:'Basura',i:'trash'},quema:{n:'Quema',i:'flame'},espuma:{n:'Espuma u olor',i:'eye'},fuga:{n:'Fuga de agua',i:'tap'},otra:{n:'Otra',i:'plus'}};
+const TITULOS={descarga:['Presunta descarga con espuma junto al puente','Presunta descarga de agua oscura','Presunta descarga desde un tubo en la orilla'],basura:['Basura acumulada en la orilla','Cascajo y basura junto al cauce'],quema:['Quema de residuos junto al cauce'],espuma:['Espuma y olor fuerte en el agua','Agua con olor a químico'],fuga:['Fuga de agua'],otra:['Otra situación en el río']};
 const ALIAS=['RioVivo_88','Garza_Xoxtla','Anónimo_217','Ajolote_42','Colectivo Tepetitla','Vecinos de Xonaca'];
 const AUTORIDADES=['CONAGUA','PROFEPA','Medio Ambiente Puebla','Medio Ambiente Tlaxcala'];
 const BRIGADAS=['CBTis 16 · Huejotzingo','Vecinos de Xonaca','Colectivo Tepetitla','Prepa BUAP Cholula'];
@@ -243,6 +245,7 @@ function fotoEj(seed,tipo){
   if(tipo==='descarga')extra=`<rect x="${40+r()*60}" y="${y-70}" width="90" height="40" fill="#8C8577"/><rect x="${120+r()*30}" y="${y-48}" width="14" height="14" fill="#6E675B"/><path d="M135 ${y-34} C160 ${y-10} 170 ${y+20} 190 ${y+60}" stroke="${c}" stroke-width="10" fill="none" opacity=".85"/>`;
   if(tipo==='basura')for(let i=0;i<9;i++)extra+=`<rect x="${30+r()*240}" y="${y-20+r()*30}" width="${8+r()*14}" height="${6+r()*10}" rx="2" fill="${['#C9B79A','#9DB0BE','#D9D3C4','#8A7F6A'][i%4]}"/>`;
   if(tipo==='quema')extra=`<ellipse cx="${120+r()*80}" cy="${y-40}" rx="60" ry="40" fill="#BDB8AE" opacity=".7"/><path d="M${150} ${y} q10 -30 20 -10 q8 -30 18 0 z" fill="#E0863F"/>`;
+  if(tipo==='fuga')extra=`<rect y="${y}" width="300" height="${300-y}" fill="#77797A"/><ellipse cx="150" cy="${y+58}" rx="${80+r()*40}" ry="20" fill="#A9C6D6" opacity=".9"/><path d="M150 ${y+54} C146 ${y-10} 128 ${y-14} 116 ${y+44} M150 ${y+54} C154 ${y-18} 176 ${y-12} 186 ${y+46}" stroke="#DCEBF2" stroke-width="6" fill="none" stroke-linecap="round"/>`;
   if(tipo==='espuma')for(let i=0;i<12;i++)extra+=`<circle cx="${20+r()*260}" cy="${y+10+r()*60}" r="${6+r()*12}" fill="#F1EDE2" opacity=".9"/>`;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs><rect width="300" height="300" fill="url(#g)"/><path d="M0 ${y} C80 ${y-20} 200 ${y+30} 300 ${y}" stroke="none" fill="none"/><rect y="${y}" width="300" height="${300-y}" fill="#3C4B52" opacity=".55"/>${extra}</svg>`;
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
@@ -270,21 +273,22 @@ function semilla(){
 const KEY='ojo-atoyac-v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1)S=semilla();
-const completa=()=>{S.album=S.album||{};S.denuncias=S.denuncias||{};S.datos=S.datos||null};completa();
+const completa=()=>{S.album=S.album||{};S.denuncias=S.denuncias||{};S.datos=S.datos||null;fugasEjemplo()};
 function guarda(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('El teléfono no tiene espacio para guardar más fotos en el prototipo.');return false}}
 const MAX_FOTOS=4,MIN_NOTA=20;
 const fotosDe=r=>r.fotos||[{src:r.foto,sitio:r.sitio,ts:r.ts,huella:r.huella}];
 const fsrc=(f,tipo)=>typeof f!=='string'?f:f.startsWith('ej:')?fotoEj(+f.slice(3),tipo):f.startsWith('al:')?(S.album[f.slice(3)]||fotoEj(1,tipo)):f;
 const tramo=id=>TRAMOS.find(t=>t.id===id)||{n:'Fuera de los tramos'};
 const caso=id=>S.casos.find(c=>c.id===id);
+completa();
 const fecha=(ts,h)=>new Date(ts).toLocaleDateString('es-MX',{day:'numeric',month:'short'})+(h?' · '+new Date(ts).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'');
 const hace=ts=>{const d=Math.floor((Date.now()-ts)/DIA);return d<1?'hoy':d===1?'ayer':'hace '+d+' días'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function dist(a,b,c,d){const R=6371e3,t=Math.PI/180,x=(d-b)*t*Math.cos((a+c)/2*t),y=(c-a)*t;return Math.sqrt(x*x+y*y)*R}
 function distRio(lat,lng){let m=1e9;for(let i=0;i<RIO.length-1;i++){for(let k=0;k<=10;k++){const p=RIO[i],q=RIO[i+1];m=Math.min(m,dist(lat,lng,p[0]+(q[0]-p[0])*k/10,p[1]+(q[1]-p[1])*k/10))}}return m}
 function tramoDe(lat,lng){let b=null,m=1e9;TRAMOS.forEach(t=>{const d=dist(lat,lng,t.c[0],t.c[1]);if(d<m){m=d;b=t.id}});return b}
-const visibles=()=>S.casos.filter(c=>c.estado!=='revision'&&c.estado!=='rechazado');
-const ESTADO={revision:['a','En revisión'],publicado:['o','Publicado'],expediente:['s','En expediente'],entregado:['r','Entregado'],rechazado:['g','No publicado'],cola:['a','Sin enviar'],pedir:['s','Falta información']};
+const visibles=()=>S.casos.filter(c=>!esFuga(c)&&c.estado!=='revision'&&c.estado!=='rechazado');
+const ESTADO={revision:['a','En revisión'],publicado:['o','Publicado'],expediente:['s','En expediente'],entregado:['r','Entregado'],reparada:['o','Reparada'],rechazado:['g','No publicado'],cola:['a','Sin enviar'],pedir:['s','Falta información']};
 const chipE=e=>`<span class="chip ${ESTADO[e][0]}">${ESTADO[e][1]}</span>`;
 
 /* ================= utilidades de interfaz ================= */
@@ -303,7 +307,7 @@ function render(){
   const [r,a,b]=(location.hash.slice(1)||'').split('/');
   if(!S.bienvenida&&r!=='bienvenida'){location.replace('#bienvenida');return}
   if(r!=='camara')paraCamara();
-  if(mapaObj&&r!=='mapa'){mapaObj.remove();mapaObj=null}
+  if(mapaObj){mapaObj.remove();mapaObj=null}
   const V={bienvenida,rio,tramo:vTramo,mapa,camara,reg:vReg,enviado,caso:vCaso,yo,comunidad,noticias,revision,revisar,expediente,informe,denuncias,cuestionario,formato,privacidad};
   const f=V[r]||rio;
   const app=document.getElementById('app');
@@ -316,6 +320,7 @@ function render(){
   document.getElementById('linea').style.bottom=conDock?'88px':'16px';
   const ini=document.getElementById('inicio');ini.style.display=['bienvenida','camara','informe','formato'].includes(r)?'none':'flex';ini.style.bottom=conDock?'88px':'16px';
   if(r==='mapa')iniciaMapa(a);
+  iniciaMapaFugas();
   if(r==='camara')iniciaCamara();
 }
 document.addEventListener('click',e=>{
@@ -334,6 +339,7 @@ function bienvenida(){
   </div>
   <div style="display:flex;flex-direction:column;gap:12px">
    <button class="btn" style="background:#fff;color:var(--rio)" data-act="entrar">Ver el río ahora</button>
+   <button class="btn" style="border:1.5px solid rgba(255,255,255,.6);color:#fff" data-act="verFugas">${ic('tap')}Fugas de agua</button>
    <p class="peq" style="text-align:center;opacity:.9">No necesitas cuenta para mirar. Es una plataforma ciudadana; no es un canal oficial de gobierno ni sustituye una denuncia formal.</p>
    <p class="peq" style="text-align:center;opacity:.75">Prototipo con datos de ejemplo.</p>
   </div></div>`;
@@ -343,10 +349,10 @@ function bienvenida(){
 let primeraCarga=true;
 function rio(tab='tramos'){
   const hoy=new Date();
-  const cab=`<div style="margin-bottom:4px">${logoGrita('blanco',40)}</div><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="peq mut">${hoy.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</div><h1 class="h1">El río hoy</h1></div><button class="chip r" style="min-height:44px;padding:0 16px" data-go="#mapa">${ic('map','p')}Mapa</button></div>
-  <div class="seg" role="tablist">${['tramos','casos','datos'].map(t=>`<button role="tab" aria-selected="${t===tab}" class="${t===tab?'on':''}" data-go="#rio/${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`;
+  const cab=`<div style="margin-bottom:4px">${logoGrita('blanco',40)}</div><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="peq mut">${hoy.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</div><h1 class="h1">${tab==='fugas'?'Fugas de agua':'El río hoy'}</h1></div>${tab==='fugas'?'':`<button class="chip r" style="min-height:44px;padding:0 16px" data-go="#mapa">${ic('map','p')}Mapa</button>`}</div>
+  <div class="seg" role="tablist">${['tramos','casos','datos','fugas'].map(t=>`<button role="tab" aria-selected="${t===tab}" class="${t===tab?'on':''}" data-go="#rio/${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`;
   if(primeraCarga){primeraCarga=false;setTimeout(render,450);return `<div class="cu">${cab}<div class="esq" style="height:56px"></div><div class="esq" style="height:360px"></div></div>`}
-  const cuerpo=tab==='casos'?listaCasos():tab==='datos'?datos():tramos();
+  const cuerpo=tab==='casos'?listaCasos():tab==='datos'?datos():tab==='fugas'?vFugas():tramos();
   return `<div class="cu">${cab}${cuerpo}</div>`;
 }
 function tramos(){
@@ -367,13 +373,13 @@ function tramos(){
   <p class="peq mut">El río corre de arriba abajo. Tramos y ubicaciones aproximados, de ejemplo: los define la asociación.</p>`;
 }
 function tarjetaCaso(c){
-  return `<button class="fila" data-go="#caso/${c.id}"><div class="foto" style="width:56px;height:56px;flex:none"><img alt="" src="${fsrc(c.fotos[0]?.src,c.tipo)}"></div><div style="flex:1;min-width:0"><b style="display:block">${esc(c.titulo)}</b><span class="peq mut">${tramo(c.tramo).n} · ${c.testigos} testigo${c.testigos>1?'s':''} · ${hace(c.creado)}</span></div>${c.estado==='publicado'?'':chipE(c.estado)}</button>`;
+  return `<button class="fila" data-go="#caso/${c.id}"><div class="foto" style="width:56px;height:56px;flex:none"><img alt="" src="${fsrc(c.fotos[0]?.src,c.tipo)}"></div><div style="flex:1;min-width:0"><b style="display:block">${esc(c.titulo)}</b><span class="peq mut">${lugarDe(c)} · ${c.testigos} testigo${c.testigos>1?'s':''} · ${hace(c.creado)}</span></div>${c.estado==='publicado'?'':chipE(c.estado)}</button>`;
 }
 let filtroTipo='';
 function listaCasos(){
   let cs=visibles().filter(c=>!S.bloqueados.includes(c.autor));if(filtroTipo)cs=cs.filter(c=>c.tipo===filtroTipo);
   cs.sort((a,b)=>b.creado-a.creado);
-  return `<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">${[['','Todos'],...Object.entries(TIPOS).filter(([k])=>k!=='otra').map(([k,v])=>[k,v.n])].map(([k,n])=>`<button class="chip ${filtroTipo===k?'r':'g'}" style="min-height:44px;padding:0 16px" data-act="filtro" data-v="${k}">${n}</button>`).join('')}</div>
+  return `<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">${[['','Todos'],...Object.entries(TIPOS).filter(([k])=>k!=='otra'&&k!=='fuga').map(([k,v])=>[k,v.n])].map(([k,n])=>`<button class="chip ${filtroTipo===k?'r':'g'}" style="min-height:44px;padding:0 16px" data-act="filtro" data-v="${k}">${n}</button>`).join('')}</div>
   ${cs.length?`<div class="box lista" style="padding:0 16px">${cs.map(tarjetaCaso).join('')}</div>`:`<div class="vacio"><span class="circ">${ic('check','g')}</span><b>No hay casos de este tipo</b><span class="peq mut">Cuando alguien registre uno y se revise, aparecerá aquí.</span></div>`}`;
 }
 function datos(){
@@ -473,7 +479,7 @@ function listaPlantas(){return `<div class="box lista" style="padding:0 16px">${
 
 /* ================= 3 registrar · cámara ================= */
 let geo=null,geoW=null;
-function nuevoReg(){REG={fotos:[],foto:null,sitio:true,ts:null,lat:null,lng:null,ej:false,tipo:null,nota:'',caso:null,decidido:false}}
+function nuevoReg(){REG={fotos:[],foto:null,sitio:true,ts:null,lat:null,lng:null,ej:false,tipo:null,mun:null,dir:'',grado:null,nota:'',caso:null,decidido:false}}
 function camara(){
   const nf=REG?REG.fotos.length:0;if(nf>=MAX_FOTOS){setTimeout(()=>ir('#reg'));return ''}
   return `<div class="cam">
@@ -491,7 +497,7 @@ function actualizaSello(){
   const s=document.getElementById('sello');if(!s)return;
   const t=new Date();
   s.innerHTML=`<div style="display:flex;gap:8px;align-items:center">${ic('clock','p')}${t.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})} · ${t.toLocaleTimeString('es-MX')}</div>
-  <div style="display:flex;gap:8px;align-items:center">${ic('pin','p')}${geo?`${geo.lat.toFixed(4)}, ${geo.lng.toFixed(4)} · ${tramo(tramoDe(geo.lat,geo.lng)).n}`:'Esperando ubicación'}</div>
+  <div style="display:flex;gap:8px;align-items:center">${ic('pin','p')}${geo?`${geo.lat.toFixed(4)}, ${geo.lng.toFixed(4)} · ${REG&&esFuga(REG)?(muni(muniDe(geo.lat,geo.lng))?.n||'Fuera de los municipios'):tramo(tramoDe(geo.lat,geo.lng)).n}`:'Esperando ubicación'}</div>
   <div style="opacity:.75;margin-top:2px">Este sello se graba en la foto y no se puede cambiar.</div>`;
 }
 let selloT;
@@ -528,12 +534,12 @@ function tomaFoto(src,sitio,hu,tsF){
   baseReg();paraCamara();ir('#reg')}
 // La primera foto fija la fecha y el lugar del registro
 function baseReg(){const f=REG.fotos[0];if(!f)return;const antes=REG.cerca;
-  Object.assign(REG,{foto:f.src,ts:f.ts,lat:f.lat,lng:f.lng,ej:f.ej,sitio:REG.fotos.every(x=>x.sitio)});if(REG.sitio)REG.autor=true;
-  const cerca=S.casos.filter(c=>c.estado!=='rechazado'&&dist(REG.lat,REG.lng,c.lat,c.lng)<300).sort((a,b)=>dist(REG.lat,REG.lng,a.lat,a.lng)-dist(REG.lat,REG.lng,b.lat,b.lng))[0];
+  Object.assign(REG,{foto:f.src,ts:f.ts,lat:f.lat,lng:f.lng,ej:f.ej,sitio:REG.fotos.every(x=>x.sitio)});if(REG.sitio)REG.autor=true;if(!REG.mun)REG.mun=muniDe(REG.lat,REG.lng);
+  const cerca=S.casos.filter(c=>c.estado!=='rechazado'&&c.estado!=='reparada'&&esFuga(c)===esFuga(REG)&&dist(REG.lat,REG.lng,c.lat,c.lng)<(esFuga(REG)?60:300)).sort((a,b)=>dist(REG.lat,REG.lng,a.lat,a.lng)-dist(REG.lat,REG.lng,b.lat,b.lng))[0];
   REG.cerca=cerca?.id||null;if(antes!==REG.cerca){REG.caso=null;REG.decidido=false}}
 const textoHuella=()=>{const n=REG.fotos.filter(f=>f.huella).length;return n<REG.fotos.length?'calculando…':n===1?REG.fotos[0].huella.slice(0,8)+'…'+REG.fotos[0].huella.slice(-6):n+' fotos protegidas'};
 function faltaReg(){const c=REG.cerca&&caso(REG.cerca),n=REG.nota.trim().length;
-  return !REG.tipo?'Elige qué viste para continuar.':c&&!REG.decidido?'Dinos si es el mismo caso o es otro.':!REG.sitio&&!REG.autor?'Confirma que tú tomaste las fotos.':n<MIN_NOTA?(n?'Cuéntanos un poco más de lo que está pasando.':'Describe lo que está pasando. Es obligatorio.'):MALAS.test(REG.nota)?'Cambia la descripción para no acusar a nadie.':''}
+  return !REG.tipo?'Elige qué viste para continuar.':esFuga(REG)&&faltaFuga()?faltaFuga():c&&!REG.decidido?'Dinos si es el mismo caso o es otro.':!REG.sitio&&!REG.autor?'Confirma que tú tomaste las fotos.':n<MIN_NOTA?(n?'Cuéntanos un poco más de lo que está pasando.':'Describe lo que está pasando. Es obligatorio.'):MALAS.test(REG.nota)?'Cambia la descripción para no acusar a nadie.':''}
 function exifFecha(buf){try{const d=new DataView(buf);if(d.getUint16(0)!==0xFFD8)return null;let o=2;
   while(o<d.byteLength-4){const m=d.getUint16(o);if((m&0xFF00)!==0xFF00)break;const len=d.getUint16(o+2);
    if(m===0xFFE1&&d.getUint32(o+4)===0x45786966){const t=o+10,le=d.getUint16(t)===0x4949,g16=x=>d.getUint16(t+x,le),g32=x=>d.getUint32(t+x,le);
@@ -557,23 +563,24 @@ document.getElementById('galeria').addEventListener('change',e=>{leeArchivo(e.ta
 function vReg(){
   if(!REG||!REG.fotos.length){setTimeout(()=>ir('#camara'));return ''}
   const c=REG.cerca&&caso(REG.cerca),d=c?Math.round(dist(REG.lat,REG.lng,c.lat,c.lng)):0;
-  const mala=MALAS.test(REG.nota),fuera=distRio(REG.lat,REG.lng)>3000;
+  const mala=MALAS.test(REG.nota),fg=esFuga(REG),fuera=!fg&&distRio(REG.lat,REG.lng)>3000;
   const falta=faltaReg(),nf=REG.fotos.length;
   return `<div class="cu">
   ${cabeza('Registrar','#camara','<span class="peq mut">2 de 2</span>').replace('data-go="#camara"','data-act="salirReg"')}
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${REG.fotos.map((f,i)=>`<div class="foto" style="aspect-ratio:1"><img alt="Foto ${i+1}" src="${f.src}"><button data-act="quitarFoto" data-v="${i}" aria-label="Quitar foto ${i+1}" style="position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px"><span style="width:24px;height:24px;border-radius:50%;background:rgba(14,20,24,.78);color:#fff;display:flex;align-items:center;justify-content:center">${ic('x','p')}</span></button></div>`).join('')}${nf<MAX_FOTOS?`<button data-go="#camara" style="aspect-ratio:1;border:1.5px dashed var(--tinta2);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;color:var(--rio)">${ic('plus')}Agregar</button>`:''}</div>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip g">${nf} de ${MAX_FOTOS} fotos</span>${REG.sitio?'<span class="chip o">'+(nf>1?'Tomadas':'Tomada')+' en sitio</span>':'<span class="chip a">Incluye galería</span>'}<span class="peq mut">${fecha(REG.ts,1)} · ${tramo(tramoDe(REG.lat,REG.lng)).n}${REG.ej?' (ubicación de ejemplo)':''}</span></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip g">${nf} de ${MAX_FOTOS} fotos</span>${REG.sitio?'<span class="chip o">'+(nf>1?'Tomadas':'Tomada')+' en sitio</span>':'<span class="chip a">Incluye galería</span>'}<span class="peq mut">${fecha(REG.ts,1)} · ${fg?(muni(REG.mun)?.n||'Municipio por elegir'):tramo(tramoDe(REG.lat,REG.lng)).n}${REG.ej?' (ubicación de ejemplo)':''}</span></div>
   ${fuera?`<div class="aviso a">${ic('alert')}<span>Este punto parece estar lejos del río. Lo puedes enviar; el equipo lo revisará con cuidado.</span></div>`:''}
   <h2 class="h2">¿Qué viste?</h2>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" role="radiogroup">${Object.entries(TIPOS).map(([k,v])=>`<button role="radio" aria-checked="${REG.tipo===k}" class="tipo ${REG.tipo===k?'on':''}" ${k==='otra'?'style="grid-column:span 2;min-height:52px;flex-direction:row;align-items:center"':''} data-act="tipo" data-v="${k}">${ic(v.i,'g')}${v.n}</button>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" role="radiogroup">${Object.entries(TIPOS).map(([k,v])=>`<button role="radio" aria-checked="${REG.tipo===k}" class="tipo ${REG.tipo===k?'on':''}"  data-act="tipo" data-v="${k}">${ic(v.i,'g')}${v.n}</button>`).join('')}</div>
+  ${fg?camposFuga():''}
   ${c?`<div class="box" style="background:var(--rio-claro);border-color:#B9D3E6">
      <div style="display:flex;gap:12px;align-items:center;color:var(--rio-osc)">${ic('users','g')}<b>Ya hay un caso a ${d} m</b></div>
      <p class="peq" style="color:var(--rio-osc);margin-top:8px">«${esc(c.titulo)}» · ${c.testigos} persona${c.testigos>1?'s lo han':' lo ha'} registrado.</p>
      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn ${REG.caso===c.id?'rio':'sec'} mini" style="flex:1" data-act="sumar" data-v="${c.id}">${REG.caso===c.id?ic('check'):''}Sumarme a ese caso</button><button class="btn ${REG.decidido&&!REG.caso?'rio':'sec'} mini" style="flex:1" data-act="sumar" data-v="">${REG.decidido&&!REG.caso?ic('check'):''}Es otro</button></div></div>`:''}
   ${REG.sitio?'':`<label class="check"><input type="checkbox" data-act="autor" ${REG.autor?'checked':''}><span><b>Yo tomé estas fotos</b> y autorizo que se publiquen y se entreguen a las autoridades.</span></label>`}
   <p class="peq mut" style="display:flex;gap:8px;align-items:center">${ic('shield','p')}Huella digital: <span id="huella" style="font-family:monospace">${textoHuella()}</span></p>
-  <label class="campo">Describe lo que está pasando (obligatorio)<textarea id="nota" maxlength="600" rows="4" required placeholder="Qué ves, de qué color es, a qué huele, de dónde sale y desde cuándo…">${esc(REG.nota)}</textarea></label>
-  <div id="avisoNota">${mala?`<div class="aviso s">${ic('alert')}<span>Describe lo que ves sin acusar a nadie. Por ejemplo: «presunta descarga» en lugar de palabras como «delito» o «culpable».</span></div>`:`<p class="peq mut">Se publica como presunta irregularidad. Si mencionas una empresa, el equipo lo revisa antes.</p>`}</div>
+  <label class="campo">Describe lo que está pasando (obligatorio)<textarea id="nota" maxlength="600" rows="4" required placeholder="${fg?'De dónde sale el agua, desde cuándo y si afecta la calle o alguna casa…':'Qué ves, de qué color es, a qué huele, de dónde sale y desde cuándo…'}">${esc(REG.nota)}</textarea></label>
+  <div id="avisoNota">${mala?`<div class="aviso s">${ic('alert')}<span>Describe lo que ves sin acusar a nadie. Por ejemplo: «presunta descarga» en lugar de palabras como «delito» o «culpable».</span></div>`:fg?'<p class="peq mut">Se publica el punto de la fuga. No escribas nombres ni teléfonos.</p>':`<p class="peq mut">Se publica como presunta irregularidad. Si mencionas una empresa, el equipo lo revisa antes.</p>`}</div>
   <button class="btn pri" id="bEnviar" ${falta?'disabled':''} data-act="enviar">${ic('send')}${S.sinSenal||!navigator.onLine?'Guardar y enviar con señal':'Enviar a revisión'}</button>
   <p class="peq mut" id="faltaReg" role="status" style="text-align:center;margin-top:-8px">${falta}</p>
   </div>`;
@@ -618,10 +625,10 @@ function enviado(folio){
    <div class="box" style="text-align:left"><div class="tl">
      <div class="${r.estado==='cola'?'ya':'ok'}"><b>${r.estado==='cola'?'Esperando señal':'Recibido'}</b><div class="peq mut">${fecha(r.ts,1)}</div></div>
      <div><b>Revisión del equipo</b><div class="peq mut">Normalmente en menos de 48 h</div></div>
-     <div><b>Publicado en el río</b></div><div><b>Entregado a la autoridad</b></div></div></div>
+     ${esFuga(r)?'<div><b>Publicada en el mapa de fugas</b></div><div><b>Reparada</b></div>':'<div><b>Publicado en el río</b></div><div><b>Entregado a la autoridad</b></div>'}</div></div>
    ${r.estado==='cola'?`<div class="aviso a" style="text-align:left">${ic('wifioff')}<span>Sin señal: lo guardamos y se envía solo cuando vuelva. No cierres la sesión.</span></div>`:''}
-   <button class="btn rio" data-go="#cuestionario/${r.folio}">${ic('file')}Preparar denuncia formal</button>
-   <button class="btn sec" data-go="#rio">Volver al río</button>
+   ${esFuga(r)?avisaFuga(r):`<button class="btn rio" data-go="#cuestionario/${r.folio}">${ic('file')}Preparar denuncia formal</button>`}
+   <button class="btn sec" data-go="${esFuga(r)?'#rio/fugas':'#rio'}">${esFuga(r)?'Volver a las fugas':'Volver al río'}</button>
    <button class="btn" style="color:var(--rio)" data-go="#yo">Ver mis registros</button></div>`;
 }
 
@@ -629,21 +636,22 @@ function enviado(folio){
 function vCaso(id,foto='0'){
   const c=caso(id);if(!c)return `<div class="cu">${cabeza('Caso')}<div class="vacio"><span class="circ">${ic('alert','g')}</span><b>Este caso ya no está disponible</b><span class="peq mut">Pudo retirarse tras una revisión.</span></div></div>`;
   const i=Math.min(+foto||0,c.fotos.length-1),f=c.fotos[i],dias=Math.max(1,Math.round((Date.now()-c.creado)/DIA)),visto=S.vistos[c.id];
-  const pend=c.hist.length<3&&c.estado==='publicado';
+  const fg=esFuga(c),pend=!fg&&c.hist.length<3&&c.estado==='publicado';
   return `<div class="cu">
-  ${cabeza(tramo(c.tramo).n,'#rio/casos',`<button class="back" style="margin:0" data-act="compartir" data-v="${c.id}" aria-label="Compartir">${ic('share','g')}</button><button class="back" style="margin:0 -12px 0 0" data-act="menuCaso" data-v="${c.id}" aria-label="Más opciones">${ic('flag','g')}</button>`)}
+  ${cabeza(lugarDe(c),fg?'#rio/fugas':'#rio/casos',`<button class="back" style="margin:0" data-act="compartir" data-v="${c.id}" aria-label="Compartir">${ic('share','g')}</button><button class="back" style="margin:0 -12px 0 0" data-act="menuCaso" data-v="${c.id}" aria-label="Más opciones">${ic('flag','g')}</button>`)}
   <div class="foto" style="height:220px"><img alt="Evidencia ${i+1} de ${c.fotos.length}" src="${fsrc(f.src,c.tipo)}">
    <div class="sello">${f.sitio?'En sitio':'De galería'} · ${fecha(f.ts,1)}<br>Rostros y placas tapados</div>
    <span class="chip" style="position:absolute;right:8px;top:8px;background:rgba(0,0,0,.55);color:#fff">${i+1} de ${c.fotos.length}</span>
    ${c.fotos.length>1?`<button style="position:absolute;inset:0 0 0 50%" aria-label="Siguiente foto" data-go="#caso/${c.id}/${(i+1)%c.fotos.length}"></button>`:''}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip s">${TIPOS[c.tipo].n}</span>${chipE(c.estado)}</div>
-  <h1 class="h2" style="font-size:20px">${esc(c.titulo)}</h1>
+  <h1 class="h2" style="font-size:20px">${esc(c.titulo)}</h1>${fg?`<p style="display:flex;gap:8px;align-items:center;margin-top:-8px">${ic('pin','p')}${esc(c.dir)}, ${lugarDe(c)}</p>`:''}
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
    <div class="box" style="padding:12px"><div class="tt" style="font-size:20px">${c.testigos}</div><div class="peq mut">testigos</div></div>
-   <div class="box" style="padding:12px"><div class="tt" style="font-size:20px">${dias} d</div><div class="peq mut">${c.estado==='entregado'?'desde el inicio':'abierto'}</div></div>
+   <div class="box" style="padding:12px"><div class="tt" style="font-size:20px">${dias} d</div><div class="peq mut">${['entregado','reparada'].includes(c.estado)?'desde el inicio':fg?'abierta':'abierto'}</div></div>
    <div class="box" style="padding:12px"><div class="tt" style="font-size:20px">${c.fotos.length}</div><div class="peq mut">fotos</div></div></div>
   <div class="tl">${c.hist.map(h=>`<div class="${h.k}"><b>${h.txt}</b><span class="peq mut"> · ${fecha(h.ts)}</span></div>`).join('')}${pend?`<div><b class="mut">Entrega a la autoridad</b><span class="peq mut"> · pendiente</span></div>`:''}</div>
-  <p class="peq mut" style="border-top:1px solid var(--linea);padding-top:12px">Registro ciudadano. Presunta irregularidad; ninguna autoridad la ha verificado. La plataforma expone casos, no determina responsabilidades.</p>
+  <p class="peq mut" style="border-top:1px solid var(--linea);padding-top:12px">${fg?(c.ej?'Dato de ejemplo. ':'')+'Registro ciudadano; el organismo de agua no lo ha verificado.':'Registro ciudadano. Presunta irregularidad; ninguna autoridad la ha verificado. La plataforma expone casos, no determina responsabilidades.'}</p>
+  ${fg?accionesFuga(c):''}
   <button class="btn ${visto?'sec':'rio'}" ${visto?'disabled':''} data-act="loVi" data-v="${c.id}">${ic(visto?'check':'eye')}${visto?'Ya lo marcaste como visto':'Yo también lo vi'}</button>
   ${!visto?`<p class="peq mut" style="text-align:center;margin-top:-8px">Si estás ahí, mejor regístralo con foto: cuenta como testigo.</p>`:''}
   </div>`;
@@ -760,13 +768,13 @@ function revision(){
   const ps=S.pend.filter(p=>p.estado==='revision').sort((a,b)=>a.ts-b.ts);
   const vence=p=>Math.max(0,48-Math.floor((Date.now()-p.ts)/36e5));
   return `<div class="cu">${cabeza('Por revisar','#yo',`<span class="chip s">${ps.length}</span>`)}
-  ${ps.length?`<div class="box lista" style="padding:0 16px">${ps.map(p=>`<button class="fila" data-go="#revisar/${p.folio}"><div class="foto" style="width:56px;height:56px;flex:none"><img alt="" src="${fsrc(p.foto,p.tipo)}"></div><div style="flex:1"><b>${TIPOS[p.tipo].n}</b><div class="peq mut">${tramo(p.tramo).n} · ${esc(p.alias)}</div></div><span class="chip ${vence(p)<12?'s':'g'}">${vence(p)} h</span></button>`).join('')}</div><p class="peq mut">El plazo de revisión es de 48 horas. Arriba, lo que vence primero.</p>`
+  ${ps.length?`<div class="box lista" style="padding:0 16px">${ps.map(p=>`<button class="fila" data-go="#revisar/${p.folio}"><div class="foto" style="width:56px;height:56px;flex:none"><img alt="" src="${fsrc(p.foto,p.tipo)}"></div><div style="flex:1"><b>${TIPOS[p.tipo].n}</b><div class="peq mut">${lugarDe(p)} · ${esc(p.alias)}</div></div><span class="chip ${vence(p)<12?'s':'g'}">${vence(p)} h</span></button>`).join('')}</div><p class="peq mut">El plazo de revisión es de 48 horas. Arriba, lo que vence primero.</p>`
   :`<div class="vacio"><span class="circ">${ic('check','g')}</span><b>Todo revisado</b><span class="peq mut">No hay registros pendientes.</span></div>`}</div>`;
 }
 function tapas(folio,i){const p=S.pend.find(x=>x.folio===folio),k=folio+'/'+i;if(!blurDraft[k]){const r=rnd(folio.length*31+p.ts%97+i*13);blurDraft[k]=[{x:15+r()*20,y:20+r()*20,w:16,h:18,auto:1},{x:55+r()*15,y:55+r()*15,w:24,h:10,auto:1}]}return blurDraft[k]}
 function revisar(folio,nf='0'){
   const p=S.pend.find(x=>x.folio===folio);if(!p||p.estado!=='revision')return revision();
-  const c=p.caso&&caso(p.caso),emp=EMPRESA.test(p.nota),fuera=distRio(p.lat,p.lng)>3000;
+  const c=p.caso&&caso(p.caso),emp=EMPRESA.test(p.nota),fg=esFuga(p),fuera=fg?muniDe(p.lat,p.lng)!==p.mun:distRio(p.lat,p.lng)>3000;
   const fs=fotosDe(p),n=Math.min(+nf||0,fs.length-1),tp=tapas(folio,n);
   const auto=tp.filter(b=>b.auto).length;
   return `<div class="cu">${cabeza(TIPOS[p.tipo].n,'#revision',`<span class="peq mut">${p.folio}</span>`)}
@@ -776,13 +784,13 @@ function revisar(folio,nf='0'){
   <div style="display:flex;gap:8px"><button class="btn sec mini" style="flex:1" data-act="deshacer" data-v="${folio}/${n}">${ic('undo')}Deshacer</button><span class="peq mut" style="flex:2;align-self:center">${tp.length} zona${tp.length!==1?'s':''} tapada${tp.length!==1?'s':''}</span></div>
   <div class="box lista" style="padding:0 16px">
    <div class="fila">${p.sitio?ic('check','', ):ic('alert')}<span style="flex:1">${p.sitio?'Tomada en sitio':'De galería: no verificada en sitio'}</span></div>
-   <div class="fila">${fuera?ic('alert'):ic('check')}<span style="flex:1">${fuera?'Lejos del río: revisa la ubicación':'Dentro de la zona del río'}</span></div>
+   <div class="fila">${fuera?ic('alert'):ic('check')}<span style="flex:1">${fg?esc(p.dir)+', '+lugarDe(p)+(fuera?'<br><b>El punto no cae en ese municipio: revisa la ubicación</b>':''):fuera?'Lejos del río: revisa la ubicación':'Dentro de la zona del río'}</span></div>
    ${p.nota?`<div class="fila" style="align-items:flex-start">${ic('file')}<span style="flex:1">«${esc(p.nota)}»</span></div>`:''}
    ${emp?`<div class="fila">${ic('alert')}<span style="flex:1">La nota menciona una empresa: no publicar el nombre sin verificarlo</span><span class="chip a">Revisar</span></div>`:''}
    <div class="fila">${ic('users')}<span style="flex:1">${c?`Se suma al caso ${c.id} (${c.testigos} testigos)`:'Abre un caso nuevo'}</span></div>
    <div class="fila">${ic('user')}<span style="flex:1">${esc(p.alias)} · ${fecha(p.ts,1)}${p.completa?'<br><span class="peq mut">Dejó sus datos de contacto (protegidos)</span>':''}</span></div>
    <div class="fila">${ic('shield')}<span style="flex:1">Huella: <span style="font-family:monospace">${fs[n].huella?fs[n].huella.slice(0,8)+'…'+fs[n].huella.slice(-6):'sin huella (dato de ejemplo)'}</span>${p.autor?' · el autor declaró que la tomó':''}</span></div></div>
-  ${c?'':`<label class="campo">Título público<input type="text" id="tituloPub" value="${esc(TITULOS[p.tipo][0])}"></label>`}
+  ${c?'':`<label class="campo">Título público<input type="text" id="tituloPub" value="${esc(fg?'Fuga de agua · '+GRADOS[p.grado].toLowerCase():TITULOS[p.tipo][0])}"></label>`}
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
    <button class="btn sec mini" data-act="rechazar" data-v="${p.folio}">Rechazar</button>
    <button class="btn sec mini" data-act="pedirMas" data-v="${p.folio}">Pedir más</button>
@@ -842,13 +850,13 @@ const ACC={
   catEv(v){catEv=v;render()},
   autor(v,el){REG.autor=el.checked;render()},
   entrar(){S.bienvenida=true;guarda();ir('#rio')},
-  registrar(){nuevoReg();ir('#camara')},
+  registrar(){const fg=location.hash==='#rio/fugas';nuevoReg();if(fg)REG.tipo='fuga';ir('#camara')},
   salirCam(){paraCamara();if(REG&&REG.fotos.length){ir('#reg');return}REG=null;history.length>1?history.back():ir('#rio')},
   disparar(){const v=document.getElementById('vid');if(stream&&v&&v.videoWidth){tomaFoto(sellar(v,v.videoWidth,v.videoHeight,true),true)}else document.getElementById('archivo').click()},
   camaraNativa(){document.getElementById('archivo').click()},
   galeria(){document.getElementById('galeria').click()},
-  fotoEjemplo(){const im=new Image();im.onload=()=>tomaFoto(sellar(im,600,600,true),true);im.src=fotoEj(Math.floor(Math.random()*999),'descarga')},
-  tipo(v){REG.tipo=v;render()},
+  fotoEjemplo(){const im=new Image();im.onload=()=>tomaFoto(sellar(im,600,600,true),true);im.src=fotoEj(Math.floor(Math.random()*999),REG?.tipo||'descarga')},
+  tipo(v){REG.tipo=v;baseReg();render()},
   sumar(v){REG.caso=v||null;REG.decidido=true;render()},
   filtro(v){filtroTipo=v;render()},
   modoMapa(v){modoMapa=v;render()},
@@ -857,7 +865,7 @@ const ACC={
     if(!S.alias){hojaCuenta('enviar');return}
     const folio='R-'+String(++S.folio).padStart(4,'0'),sinSenal=S.sinSenal||!navigator.onLine;
     const fotos=REG.fotos.map((f,i)=>{S.album[folio+'-'+i]=f.src;return {...f,src:'al:'+folio+'-'+i}});
-    const r={folio,tipo:REG.tipo,nota:REG.nota.trim(),fotos,foto:fotos[0].src,sitio:REG.sitio,huella:fotos[0].huella,autor:!!(REG.sitio||REG.autor),lat:REG.lat,lng:REG.lng,ej:REG.ej,tramo:tramoDe(REG.lat,REG.lng),ts:REG.ts,caso:REG.caso,estado:sinSenal?'cola':'revision',completa:!!S.datos};
+    const r={folio,tipo:REG.tipo,nota:REG.nota.trim(),fotos,foto:fotos[0].src,sitio:REG.sitio,huella:fotos[0].huella,autor:!!(REG.sitio||REG.autor),lat:REG.lat,lng:REG.lng,ej:REG.ej,tramo:tramoDe(REG.lat,REG.lng),...(esFuga(REG)?{mun:REG.mun,dir:REG.dir.trim(),grado:REG.grado}:{}),ts:REG.ts,caso:REG.caso,estado:sinSenal?'cola':'revision',completa:!!S.datos};
     S.regs.push(r);
     if(sinSenal)S.cola.push(folio);else S.pend.push({...r,alias:S.alias,mio:true});
     if(!guarda()){S.regs.pop();if(sinSenal)S.cola.pop();else S.pend.pop();fotos.forEach((f,i)=>delete S.album[folio+'-'+i]);S.folio--;
@@ -866,7 +874,7 @@ const ACC={
   },
   quitarFoto(i){REG.fotos.splice(+i,1);if(REG.fotos.length){baseReg();render()}else ir('#camara')},
   salirReg(){hoja('<h2 class="h2">¿Salir sin enviar?</h2><p>Se pierden las fotos y la descripción de este registro.</p><button class="btn rio" data-act="cerrar">Seguir aquí</button><button class="btn sec" data-act="salirRegSi">Salir sin enviar</button>')},
-  salirRegSi(){REG=null;cierraHoja();ir('#rio')},
+  salirRegSi(){const fg=esFuga(REG);REG=null;cierraHoja();ir(fg?'#rio/fugas':'#rio')},
   modoCuenta(v){modoCuenta=v;const c=v==='completa';document.getElementById('cDatos').style.display=c?'flex':'none';document.getElementById('mTexto').textContent=TXT_CUENTA[v];[['mAlias',!c],['mTodo',c]].forEach(([i,on])=>{const b=document.getElementById(i);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})},
   misDatos(){hoja(`<h2 class="h2">Mis datos</h2><p class="peq mut">No se publican. En esta versión de prueba se guardan solo en este teléfono.</p>${camposDatos()}<button class="btn rio" data-act="guardaDatos">Guardar</button>${S.datos?'<button class="btn sec" data-act="quitaDatos">Quitar mis datos y usar solo mi alias</button>':''}<button class="btn sec" data-act="cerrar">Cerrar</button>`)},
   guardaDatos(){const d=leeDatos();if(!d)return;S.datos=d;guarda();cierraHoja();toast('Tus datos se guardaron.');render()},
@@ -881,7 +889,7 @@ const ACC={
     S.alias=a;S.brigada=document.getElementById('cBrig').value;guarda();cierraHoja();
     if(v==='enviar')ACC.enviar();else render()},
   loVi(id){const c=caso(id);S.vistos[id]=1;c.testigos++;guarda();toast('Gracias. Sumamos tu confirmación al caso.');render()},
-  compartir(id){const c=caso(id),url=location.href.split('#')[0]+'#caso/'+id,txt=`${c.titulo} · ${tramo(c.tramo).n} (registro ciudadano, presunta irregularidad)`;
+  compartir(id){const c=caso(id),url=location.href.split('#')[0]+'#caso/'+id,txt=`${c.titulo} · ${lugarDe(c)} (registro ciudadano${esFuga(c)?'':', presunta irregularidad'})`;
     if(navigator.share)navigator.share({title:'Grita por el Atoyac',text:txt,url}).catch(()=>{});else{navigator.clipboard?.writeText(txt+' '+url);toast('Enlace copiado.')}},
   menuCaso(id){const c=caso(id);hoja(`<h2 class="h2">¿Qué pasa con este caso?</h2>
     ${['Muestra datos personales (rostro, placa, domicilio)','Información falsa o engañosa','Acusa a alguien sin pruebas','Soy la empresa o persona señalada y pido corrección','Otro motivo'].map((m,i)=>`<label class="check"><input type="radio" name="mot" value="${i}" ${i?'':'checked'}><span>${m}</span></label>`).join('')}
@@ -889,8 +897,8 @@ const ACC={
     <button class="btn rio" data-act="reportar">Enviar reporte</button>
     <button class="btn sec" data-act="bloquear" data-v="${esc(c.autor)}">Dejar de ver lo de ${esc(c.autor)}</button>`)},
   reportar(){cierraHoja();toast('Reporte enviado. Gracias por ayudar a cuidar la información.')},
-  bloquear(a){S.bloqueados.push(a);guarda();cierraHoja();toast('Ya no verás los casos de '+a+'.');ir('#rio/casos')},
-  verReg(f){const r=S.regs.find(x=>x.folio===f),fs=fotosDe(r);hoja(`<h2 class="h2">${r.folio}</h2><div style="display:grid;grid-template-columns:${fs.length>1?'1fr 1fr':'1fr'};gap:8px">${fs.map(p=>`<div class="foto" style="height:${fs.length>1?120:200}px"><img alt="" src="${fsrc(p.src,r.tipo)}"></div>`).join('')}</div>${r.nota?`<p>${esc(r.nota)}</p>`:''}<div>${chipE(r.estado)}</div><p class="peq mut">${TIPOS[r.tipo].n} · ${fecha(r.ts,1)} · ${tramo(r.tramo).n}</p>${r.motivo?`<div class="aviso s">${ic('alert')}<span>${esc(r.motivo)}</span></div>`:''}${r.estado==='pedir'?`<button class="btn pri" data-act="registrar">${ic('camera')}Agregar otra foto</button>`:''}<button class="btn rio" data-go="#cuestionario/${r.folio}">${ic('file')}Preparar denuncia formal</button><button class="btn sec" data-act="cerrar">Cerrar</button>`)},
+  bloquear(a){S.bloqueados.push(a);guarda();cierraHoja();toast('Ya no verás los casos de '+a+'.');ir(location.hash.startsWith('#caso/FGA')?'#rio/fugas':'#rio/casos')},
+  verReg(f){const r=S.regs.find(x=>x.folio===f),fs=fotosDe(r);hoja(`<h2 class="h2">${r.folio}</h2><div style="display:grid;grid-template-columns:${fs.length>1?'1fr 1fr':'1fr'};gap:8px">${fs.map(p=>`<div class="foto" style="height:${fs.length>1?120:200}px"><img alt="" src="${fsrc(p.src,r.tipo)}"></div>`).join('')}</div>${r.nota?`<p>${esc(r.nota)}</p>`:''}<div>${chipE(r.estado)}</div><p class="peq mut">${TIPOS[r.tipo].n} · ${fecha(r.ts,1)} · ${lugarDe(r)}</p>${r.motivo?`<div class="aviso s">${ic('alert')}<span>${esc(r.motivo)}</span></div>`:''}${r.estado==='pedir'?`<button class="btn pri" data-act="registrar">${ic('camera')}Agregar otra foto</button>`:''}${esFuga(r)?avisaFuga(r):`<button class="btn rio" data-go="#cuestionario/${r.folio}">${ic('file')}Preparar denuncia formal</button>`}<button class="btn sec" data-act="cerrar">Cerrar</button>`)},
   cerrar(){cierraHoja()},
   video(){hoja(`<h2 class="h2">Por qué usar Grita por el Atoyac</h2><video src="ayuda/grita-por-el-atoyac.mp4" controls playsinline preload="metadata" poster="ayuda/video-portada.jpg" style="width:100%;max-height:62vh;border-radius:var(--r-m);background:#000;display:block"></video><p class="peq mut" style="margin:8px 0">69 segundos. Compártelo con quien cuide el río.</p><div style="display:flex;gap:8px"><a class="btn sec" style="flex:1" href="ayuda/grita-por-el-atoyac.mp4" download>Descargar</a><button class="btn sec" style="flex:1" data-act="cerrar">Cerrar</button></div>`)},
   legal(v){const T={terminos:['Términos de uso','Texto de muestra. Reglas para registrar: no acusar, no publicar datos de terceros, no registrar en propiedad privada sin permiso. Causas de suspensión de cuentas. Pendiente de revisión legal.']};
@@ -906,11 +914,11 @@ const ACC={
   deshacer(v){tapas(...v.split('/')).pop();render()},
   publicar(f){const p=S.pend.find(x=>x.folio===f),now=Date.now(),nuevas=fotosDe(p).map(x=>({src:x.src,sitio:x.sitio,ts:x.ts,huella:x.huella}));let id;
     if(p.caso&&caso(p.caso)){const c=caso(p.caso);c.testigos++;c.fotos.push(...nuevas);id=c.id}
-    else{id='ATY-0'+(++S.folio);const t=(document.getElementById('tituloPub')?.value||TITULOS[p.tipo][0]).trim();
-      S.casos.push({id,tramo:p.tramo,tipo:p.tipo,titulo:t,lat:p.lat,lng:p.lng,testigos:1,fotos:nuevas,mio:!!p.mio,creado:p.ts,estado:'publicado',autor:p.alias,hist:[{ts:p.ts,txt:'Primer registro',k:'ok'},{ts:now,txt:'Publicado tras revisión',k:'ok'}]})}
+    else{id=(esFuga(p)?'FGA-0':'ATY-0')+(++S.folio);const t=(document.getElementById('tituloPub')?.value||TITULOS[p.tipo][0]).trim();
+      S.casos.push({id,...(esFuga(p)?{mun:p.mun,dir:p.dir,grado:p.grado}:{}),tramo:p.tramo,tipo:p.tipo,titulo:t,lat:p.lat,lng:p.lng,testigos:1,fotos:nuevas,mio:!!p.mio,creado:p.ts,estado:'publicado',autor:p.alias,hist:[{ts:p.ts,txt:'Primer registro',k:'ok'},{ts:now,txt:'Publicado tras revisión',k:'ok'}]})}
     p.estado='publicado';p.caso=id;const m=S.regs.find(r=>r.folio===f);if(m){m.estado='publicado';m.caso=id}
     blurDraft={};guarda();toast(`Publicado en ${id}. Se avisó a quien lo registró.`);ir('#revision')},
-  rechazar(f){hoja(`<h2 class="h2">¿Por qué no se publica?</h2>${['No se ve lo que describe','Está fuera de la zona del río','Acusa a alguien sin pruebas','Es un duplicado','Contenido ofensivo'].map((m,i)=>`<label class="check"><input type="radio" name="mr" value="${m}" ${i?'':'checked'}><span>${m}</span></label>`).join('')}<p class="peq mut">La persona recibe el motivo y puede volver a intentarlo.</p><button class="btn pri" data-act="rechazarSi" data-v="${f}">No publicar</button>`)},
+  rechazar(f){hoja(`<h2 class="h2">¿Por qué no se publica?</h2>${['No se ve lo que describe','Está fuera de la zona','Acusa a alguien sin pruebas','Es un duplicado','Contenido ofensivo'].map((m,i)=>`<label class="check"><input type="radio" name="mr" value="${m}" ${i?'':'checked'}><span>${m}</span></label>`).join('')}<p class="peq mut">La persona recibe el motivo y puede volver a intentarlo.</p><button class="btn pri" data-act="rechazarSi" data-v="${f}">No publicar</button>`)},
   rechazarSi(f){const mot=document.querySelector('input[name=mr]:checked').value;cambiaPend(f,'rechazado',mot);cierraHoja();toast('Se avisó el motivo a quien lo registró.');ir('#revision')},
   pedirMas(f){cambiaPend(f,'pedir','El equipo pide otra foto más cercana o de día.');toast('Se pidió más información.');ir('#revision')},
   expTramo(v,el){expTramo=el.value;render()},
@@ -919,7 +927,7 @@ const ACC={
   csv(){const fil=[['caso','tramo','tipo','fecha_primer_registro','testigos','fotos','estado','lat_aprox','lng_aprox']].concat(visibles().map(c=>[c.id,tramo(c.tramo).n,TIPOS[c.tipo].n,new Date(c.creado).toISOString().slice(0,10),c.testigos,c.fotos.length,ESTADO[c.estado][1],c.lat.toFixed(3),c.lng.toFixed(3)]));
     const b=new Blob(['﻿'+fil.map(f=>f.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='grita-por-el-atoyac-datos.csv';a.click();toast('Descargando datos abiertos.')}
 };
-Object.assign(ACC,ACC_DEN);
+Object.assign(ACC,ACC_DEN,ACC_FUGA);
 document.addEventListener('change',e=>{const a=e.target.closest('[data-act]');if(a&&(a.tagName==='SELECT'||a.type==='checkbox')){ACC[a.dataset.act](a.value,a,e)}},true);
 document.addEventListener('click',e=>{const a=e.target.closest('input[type=checkbox][data-act],select[data-act]');if(a)e.stopImmediatePropagation()},true);
 let acuseDe=null;

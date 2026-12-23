@@ -35,7 +35,7 @@ function faltaDen(d){const f=[],v=x=>String(x||'').trim();
   return f}
 
 function denuncias(){
-  const rs=(S.regs||[]).slice().sort((a,b)=>b.ts-a.ts);
+  const rs=(S.regs||[]).filter(r=>!esFuga(r)).slice().sort((a,b)=>b.ts-a.ts);
   return `<div class="cu">${cabeza('Denuncias formales','#yo')}
   <p>Elige uno de tus registros. La app llena el formato con la foto, la fecha, el lugar y tu descripción; tú completas lo que falte.</p>
   ${rs.length?`<div class="box lista" style="padding:0 16px">${rs.map(r=>{const d=(S.denuncias||{})[r.folio],ok=d&&!faltaDen(d).length;return `<button class="fila" data-go="#${ok?'formato':'cuestionario'}/${r.folio}"><div class="foto" style="width:48px;height:48px;flex:none"><img alt="" src="${fsrc(r.foto,r.tipo)}"></div><div style="flex:1;min-width:0"><b>${r.folio}</b><div class="peq mut">${fecha(r.ts)} · ${TIPOS[r.tipo].n}</div></div><span class="chip ${ok?'o':d?'a':'g'}">${ok?'Lista':d?'Incompleta':'Sin empezar'}</span></button>`}).join('')}</div>`

@@ -174,7 +174,8 @@ input[type=tel],input[type=email]{width:100%;border:1.5px solid var(--linea);bor
 <script src="datos/barrancas.js"></script>
 <script src="datos/ptar.js"></script>
 <script src="denuncia.js?v=20261223"></script>
-<script src="fugas.js?v=20261223"></script>
+<script src="datos/municipios.js?v=20261223"></script>
+<script src="fugas.js?v=20261223c"></script>
 <script>
 /* ================= íconos ================= */
 const I={tap:'<path d="M3 8h9a6 6 0 0 1 6 6v1h-5v-1a1 1 0 0 0-1-1H3z"/><path d="M8 8V4M5 4h6M15.5 18.5v2.5"/>',camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
@@ -497,7 +498,7 @@ function actualizaSello(){
   const s=document.getElementById('sello');if(!s)return;
   const t=new Date();
   s.innerHTML=`<div style="display:flex;gap:8px;align-items:center">${ic('clock','p')}${t.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})} · ${t.toLocaleTimeString('es-MX')}</div>
-  <div style="display:flex;gap:8px;align-items:center">${ic('pin','p')}${geo?`${geo.lat.toFixed(4)}, ${geo.lng.toFixed(4)} · ${REG&&esFuga(REG)?(muni(muniDe(geo.lat,geo.lng))?.n||'Fuera de los municipios'):tramo(tramoDe(geo.lat,geo.lng)).n}`:'Esperando ubicación'}</div>
+  <div style="display:flex;gap:8px;align-items:center">${ic('pin','p')}${geo?`${geo.lat.toFixed(4)}, ${geo.lng.toFixed(4)} · ${REG&&esFuga(REG)?(muni(muniDe(geo.lat,geo.lng))?.n||'Fuera del estado de Puebla'):tramo(tramoDe(geo.lat,geo.lng)).n}`:'Esperando ubicación'}</div>
   <div style="opacity:.75;margin-top:2px">Este sello se graba en la foto y no se puede cambiar.</div>`;
 }
 let selloT;
@@ -506,7 +507,7 @@ async function iniciaCamara(){
   const g=document.getElementById('gps');
   const ejemplo=()=>{geo={lat:19.2048,lng:-98.3546,acc:6,ej:true};g.innerHTML=`<span style="width:8px;height:8px;border-radius:50%;background:#E9C46A;display:inline-block"></span>Ubicación de ejemplo`};
   if(navigator.geolocation){geoW=navigator.geolocation.watchPosition(p=>{const lat=p.coords.latitude,lng=p.coords.longitude;
-      if(distRio(lat,lng)>30000){ejemplo();return}
+      if(!esFuga(REG)&&distRio(lat,lng)>30000){ejemplo();return}
       geo={lat,lng,acc:p.coords.accuracy};g.innerHTML=`<span class="pulso" style="width:8px;height:8px;border-radius:50%;background:#5BD08A;display:inline-block"></span>GPS listo · ±${Math.round(p.coords.accuracy)} m`},()=>ejemplo(),{enableHighAccuracy:true,timeout:6000})}
   else ejemplo();
   setTimeout(()=>{if(!geo)ejemplo()},6500);
@@ -534,7 +535,7 @@ function tomaFoto(src,sitio,hu,tsF){
   baseReg();paraCamara();ir('#reg')}
 // La primera foto fija la fecha y el lugar del registro
 function baseReg(){const f=REG.fotos[0];if(!f)return;const antes=REG.cerca;
-  Object.assign(REG,{foto:f.src,ts:f.ts,lat:f.lat,lng:f.lng,ej:f.ej,sitio:REG.fotos.every(x=>x.sitio)});if(REG.sitio)REG.autor=true;if(!REG.mun)REG.mun=muniDe(REG.lat,REG.lng);
+  Object.assign(REG,{foto:f.src,ts:f.ts,lat:f.lat,lng:f.lng,ej:f.ej,sitio:REG.fotos.every(x=>x.sitio)});if(REG.sitio)REG.autor=true;if(!REG.mun&&!REG.ej)REG.mun=muniDe(REG.lat,REG.lng);
   const cerca=S.casos.filter(c=>c.estado!=='rechazado'&&c.estado!=='reparada'&&esFuga(c)===esFuga(REG)&&dist(REG.lat,REG.lng,c.lat,c.lng)<(esFuga(REG)?60:300)).sort((a,b)=>dist(REG.lat,REG.lng,a.lat,a.lng)-dist(REG.lat,REG.lng,b.lat,b.lng))[0];
   REG.cerca=cerca?.id||null;if(antes!==REG.cerca){REG.caso=null;REG.decidido=false}}
 const textoHuella=()=>{const n=REG.fotos.filter(f=>f.huella).length;return n<REG.fotos.length?'calculando…':n===1?REG.fotos[0].huella.slice(0,8)+'…'+REG.fotos[0].huella.slice(-6):n+' fotos protegidas'};
@@ -684,7 +685,7 @@ function yo(){
    <button class="fila" data-act="video">${ic('eye')}<span style="flex:1">Video: por qué usar Grita por el Atoyac</span>${ic('chev')}</button>
    <button class="fila" data-act="videoBuenas">${ic('eye')}<span style="flex:1">Video: buenas prácticas para denunciar</span>${ic('chev')}</button>
    <a class="fila" href="ayuda/guia-buenas-practicas.pdf" target="_blank" rel="noopener">${ic('file')}<span style="flex:1">Guía de buenas prácticas (PDF)</span>${ic('chev')}</a>
-   <a class="fila" href="ayuda/guia-uso.pdf?v=20261223" target="_blank" rel="noopener">${ic('file')}<span style="flex:1">Guía de uso (PDF)</span>${ic('chev')}</a>
+   <a class="fila" href="ayuda/guia-uso.pdf?v=20261223b" target="_blank" rel="noopener">${ic('file')}<span style="flex:1">Guía de uso (PDF)</span>${ic('chev')}</a>
    <a class="fila" href="ayuda/guia-instalacion.pdf" target="_blank" rel="noopener">${ic('file')}<span style="flex:1">Guía de instalación (PDF)</span>${ic('chev')}</a>
   </div>
   <div class="box lista" style="padding:0 16px">

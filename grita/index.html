@@ -359,19 +359,13 @@ function rio(tab='tramos'){
 function tramos(){
   const vis=visibles(),sem=Date.now()-7*DIA,nuevos=vis.filter(c=>c.creado>sem);
   const porT=TRAMOS.map(t=>{const cs=vis.filter(c=>c.tramo===t.id&&c.estado!=='entregado');return{t,cs,regs:cs.reduce((a,c)=>a+c.testigos,0)}});
-  const max=Math.max(1,...porT.map(p=>p.regs));
   let alerta='';
   if(nuevos.length){const tt={};nuevos.forEach(c=>tt[c.tramo]=(tt[c.tramo]||0)+1);const mayor=Object.entries(tt).sort((a,b)=>b[1]-a[1])[0];
     alerta=`<button class="aviso s" style="text-align:left" data-go="#tramo/${mayor[0]}">${ic('alert')}<span><b>${nuevos.length} caso${nuevos.length>1?'s':''} nuevo${nuevos.length>1?'s':''}</b> esta semana. El tramo con más: ${tramo(mayor[0]).n}.</span></button>`}
-  const H=porT.length*76,ys=porT.map((p,i)=>38+i*76);
-  const path=`M32 0 `+ys.map((y,i)=>`C${i%2?10:54} ${y-30} ${i%2?10:54} ${y-8} 32 ${y}`).join(' ')+` L32 ${H}`;
-  const dots=porT.map((p,i)=>{const r=p.regs?6+10*p.regs/max:5,col=p.regs?(p.regs/max>.45?'#C2410C':'#E9A27E'):'#BFD6E6';return `<circle cx="32" cy="${ys[i]}" r="${r}" fill="${col}" ${p.regs?'':'stroke="#1F5F8B"'}/>`}).join('');
   return `${alerta}
-  <div class="rio-l">
-    <svg viewBox="0 0 64 ${H}" style="width:64px;height:${H}px" aria-hidden="true"><path d="${path}" stroke="#BFD6E6" stroke-width="14" fill="none" stroke-linecap="round"/><path d="${path}" stroke="#1F5F8B" stroke-width="3" fill="none"/>${dots}</svg>
-    <div>${porT.map(p=>`<button class="tramo" style="height:76px" data-go="#tramo/${p.t.id}"><span><b>${p.t.n}</b><br><span class="peq mut">${p.regs?`${p.regs} registros · ${p.cs.length} caso${p.cs.length>1?'s':''} abierto${p.cs.length>1?'s':''}`:'Sin casos abiertos'}</span></span>${ic('chev','mut')}</button>`).join('')}</div>
-  </div>
-  <p class="peq mut">El río corre de arriba abajo. Tramos y ubicaciones aproximados, de ejemplo: los define la asociación.</p>`;
+  <iframe title="Mapa de Google del río Atoyac y sus tramos" src="https://www.google.com/maps/d/embed?mid=1R9LndJesql0GXijYx_8jXtszQXKeYR0&ehbc=1F5F8B&noprof=1&hl=es&ll=19.15,-98.34&z=10" style="width:100%;height:440px;border:1px solid var(--linea);border-radius:14px;display:block;background:#E4EFEF"></iframe>
+  <div>${porT.map((p,i)=>`<button class="tramo" data-go="#tramo/${p.t.id}"><span style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:var(--rio);color:#fff;font-weight:700;display:grid;place-items:center">${i+1}</span><span><b>${p.t.n}</b><br><span class="peq mut">${p.regs?`${p.regs} registros · ${p.cs.length} caso${p.cs.length>1?'s':''} abierto${p.cs.length>1?'s':''}`:'Sin casos abiertos'}</span></span></span>${ic('chev','mut')}</button>`).join('')}</div>
+  <p class="peq mut">El mapa de Google puede tardar unos segundos en aparecer. Los números van río abajo. Trazo: © OpenStreetMap. Tramos y ubicaciones aproximados, de ejemplo: los define la asociación.</p>`;
 }
 function tarjetaCaso(c){
   return `<button class="fila" data-go="#caso/${c.id}"><div class="foto" style="width:56px;height:56px;flex:none"><img alt="" src="${fsrc(c.fotos[0]?.src,c.tipo)}"></div><div style="flex:1;min-width:0"><b style="display:block">${esc(c.titulo)}</b><span class="peq mut">${lugarDe(c)} · ${c.testigos} testigo${c.testigos>1?'s':''} · ${hace(c.creado)}</span></div>${c.estado==='publicado'?'':chipE(c.estado)}</button>`;
